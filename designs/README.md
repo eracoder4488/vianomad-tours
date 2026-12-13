@@ -24,4 +24,4 @@ Approved Stitch screenshots, screen inventory, tokens and handoff exports live h
 - Deviations in implementation: ring used on both desktop (88px) and mobile (96px); arrival, story, fallback and reduced-motion states were not generated in Stitch and are implemented from the spec — candidates for the next Stitch round.
 
 ## Interactive review
-Claude artifact (motion/state review board) — link recorded in the V0.4 report once published.
+Claude artifact (Design canvas, private to owner): https://claude.ai/artifact/MxdGGV5nndeUZsdzJuv7Yw — interactive desktop 1440 + mobile 390 prototypes of ready → hold → flight → arrival → story. Motion approximated in CSS; the WebGL build is the source of truth.

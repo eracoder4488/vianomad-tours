@@ -252,7 +252,10 @@ export function Experience({ media }: { media: MediaManifest }) {
       {/* Poster layer: real photographs, visible from first paint and whenever WebGL is not. */}
       <div className={`absolute inset-0 transition-opacity duration-700 ${webglLive ? "opacity-0" : "opacity-100"}`} aria-hidden={webglLive}>
         <Poster media={media.scenes.mountain} visible={!(phase === "arrived" || cut)} priority />
-        <Poster media={media.scenes.valley} visible={phase === "arrived" || cut} />
+        {/* Next shot's poster is fetched only once the journey starts (press, activate or skip). */}
+        {(phase === "holding" || phase === "flying" || phase === "arrived") && (
+          <Poster media={media.scenes.valley} visible={phase === "arrived" || cut} />
+        )}
         <div className={`vn-veil ${veil ? "vn-veil--on" : ""}`} aria-hidden />
       </div>
 
@@ -526,8 +529,8 @@ function Poster({ media, visible, priority }: { media: SceneMedia; visible: bool
   const [px, py] = P.focal;
   return (
     <picture className={`absolute inset-0 transition-opacity duration-[900ms] ${visible ? "opacity-100" : "opacity-0"}`}>
-      <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcSet={P.avif} sizes="100vw" />
-      <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcSet={P.webp} sizes="100vw" />
+      <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcSet={P.avif} sizes="min(100vw, 360px)" />
+      <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcSet={P.webp} sizes="min(100vw, 360px)" />
       <source type="image/avif" srcSet={L.avif} sizes="100vw" />
       <source type="image/webp" srcSet={L.webp} sizes="100vw" />
       <img

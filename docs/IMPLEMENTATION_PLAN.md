@@ -1,7 +1,7 @@
 # Milestones and gates
 0. Audit repository, preserve work, verify tooling and assets; reconcile old docs. Status 2026-12-13: done — V2.0 kit merged into docs/, Stitch MCP verified (list_screens returns 3 desktop homepage screens), brand copy approved (DECISIONS.md).
 1. Stitch or local UI alternatives; approve visual direction. In parallel, prove depth rendering with labeled test assets.
-2. V0.4: two-shot first chapter with persistent canvas, camera track, hold/skip, fallback and accessible UI. Add licensed eagle/audio if available.
+2. V0.4: two-shot first chapter with persistent canvas, camera track, hold/skip, fallback and accessible UI. Add licensed eagle/audio if available. Status 2026-12-13: built on branch v0.4-follow-the-eagle; eagle and licensed audio blocked — see docs/V04_REPORT.md.
 3. Browser validation and mobile optimization; report screenshots, commands, actual failures and missing assets. Approval gate before expanding.
 4. Remaining chapters and authentic cultural content.
 5. Tour pages, enquiry flow, actual business data and localization.
