@@ -1,0 +1,2 @@
+# Scene transitions
+Preload next poster and depth texture before flight. Move camera forward, increase cloud coverage, cut at maximum occlusion, then reveal new shot and ease to rest. Keep overlay text synchronized and accessible. If next asset fails, remain in current scene and offer retry or skip. Reduced motion: instant or short opacity transition. Never block navigation during failed loading. Test rapid replay, skipping, resizing, backgrounding and back navigation.

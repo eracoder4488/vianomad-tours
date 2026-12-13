@@ -1,0 +1,2 @@
+# Photorealism and provenance
+Authentic location imagery is required for production. Each asset must have source, creator, location evidence, license, attribution, permitted derivatives and consent where relevant. AI mockups are layout references only. No generated or generic scenery presented as a real named location. Depth maps approximate visible geometry; restrict displacement to avoid stretching and holes. Match white balance and light across cuts, avoid aggressive HDR. Use focal-point metadata and portrait-specific assets instead of arbitrary center crops.

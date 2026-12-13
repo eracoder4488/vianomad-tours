@@ -1,0 +1,2 @@
+# Sound design
+Default muted. User gesture unlocks audio; provide persistent labeled toggle, volume and stop on exit. Use licensed field recordings of wind/water and commissioned or licensed komuz music if available. Crossfade environmental stems between chapters; avoid abrupt loud peaks. Pause when hidden, handle denied audio without breaking visuals. Synthesized wind is a placeholder, not authentic recording. Maintain credits and offer silent experience.

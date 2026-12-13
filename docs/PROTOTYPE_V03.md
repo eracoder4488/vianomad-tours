@@ -1,0 +1,2 @@
+# Historical prototype lessons
+V0.1 used HTML/CSS and remote media; included in archive. V0.2 and V0.3 were in-chat experiments, not transferable production source in this package. V0.3 used Canvas 2D, generic remote photos, simulated eagle, procedural mist, synthesized wind and ripple outlines. It was not WebGL, did not verify locations, and was not physically tested. Retain accessible chapter controls and direct Tours access; replace slideshow transitions and placeholders with the V0.4 architecture. Do not treat old prototypes as production assets.

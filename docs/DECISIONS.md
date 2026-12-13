@@ -7,3 +7,4 @@ Record every approved decision with date, choice, rejected alternatives and reas
 | 2026-12-13 | CTAs "Explore tours" (primary) / "Plan your journey" (secondary) | "See expeditions / Send an enquiry", "Discover tours / Ask a guide"; mockup "Book a Tour" | Matches spec; enquiry-only business model, no instant booking |
 | 2026-12-13 | Brand mark: "viaNomad.Tours" wordmark + thin Tian Shan ridge line icon | Wordmark only; wordmark + tunduk (national-flag symbol, needs careful cultural handling) | Simple, scales to favicon, mountain theme |
 | 2026-12-13 | Git repository initialised on `main` | — | Implementation plan requires git history per milestone |
+| 2026-12-13 | Adopt V2.0 kit (docs/, AGENTS.md); V0.4 "Follow the Eagle" is the next build target, superseding V1 three-scene scroll storyboard | Keep V1 six-scene scroll storyboard | User instruction; V2 specs supersede V1. V1 brand approvals retained |

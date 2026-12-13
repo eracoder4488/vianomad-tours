@@ -1,9 +1,4 @@
 # Project vision
-viaNomad.Tours introduces international travelers to Kyrgyzstan through a living photographic expedition. Approved hero headline: Beyond the known. ("The world still has secrets" retired as headline; may be reused as secondary copy if approved.) Primary audience: visitors researching nature, nomadic culture and guided adventures; exact segments and markets to validate.
+viaNomad.Tours / The Spirit of Kyrgyzstan. Transform a visitor into an active participant in a photographic journey. Emotional sequence: wonder, freedom, discovery, belonging, invitation. Preserve direct access to tours and accessibility. Original brand identity; English first with future localization. Success is a believable, smooth mobile and desktop first chapter, not number of effects. No invented tour prices or availability.
 
-## Outcomes
-- Awe: genuine landscapes establish a sense of scale and discovery.
-- Trust: transparent itineraries, operator details, inclusions, safety information and authentic media.
-- Action: obvious access to tours and a frictionless enquiry on every device.
-
-Primary conversion is a submitted, validated enquiry; secondary signals are tour detail views and itinerary engagement. Measure performance and completion without collecting unnecessary personal data. Company contacts, language expansion, actual tour inventory and payment model remain unconfirmed.
+Approved hero headline: "Beyond the known." (2026-12-13). Primary conversion later: validated enquiry, no instant booking.

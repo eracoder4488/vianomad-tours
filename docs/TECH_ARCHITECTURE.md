@@ -1,8 +1,2 @@
-# Technical architecture
-Proposed stack: Next.js App Router, TypeScript, Tailwind CSS, GSAP/ScrollTrigger. Optional Three.js or React Three Fiber (choose one integration approach), GLSL, MapLibre, Supabase and Vercel. Verify current versions and licenses from official docs before installing. Avoid adding every library upfront.
-
-Suggested directories: app/ routes; components/ui; components/experience; lib/motion; lib/media; lib/data; public/media; tests/; docs/; designs/. Server-render content and metadata; isolate browser-only animation components behind client boundaries and lazy imports. Use CSS and HTML first. Keep scene data separate from renderer.
-
-Data model proposal: destinations, tours, itinerary_days, media_assets, enquiries. Use schema validation on server, least-privilege database access, spam controls, rate limits, secrets in environment variables, no client-side service-role key. Add backend only after business requirements are confirmed. Local mocked data must be labeled sample. No payment implementation before approval.
-
-Deployment: preview environment first, production only with user authorization. Document setup, env variables by name (not value), migrations and rollback.
+# Architecture
+Next.js App Router, TypeScript, Tailwind, React Three Fiber/Three.js, GSAP, optional Drei and custom GLSL. Verify compatible versions using official docs before installation; keep lockfile. SSR content and poster; lazy client canvas. Suggested modules: app/, components/ui/, experience/{Canvas,SceneManager,CameraRig,DepthPlane,CloudLayer,Eagle,Overlay}, lib/{assets,quality,interaction,audio}, public/media/, tests/. Scene data independent of rendering. MapLibre and Supabase later only if needed. No credentials in source; backend validation, rate limiting and consent for future enquiries. See WEBGL_ENGINE. No deployment without approval.
