@@ -1,0 +1,181 @@
+{
+  "generatedAt": "2026-12-13T12:22:50.578Z",
+  "set": "journey",
+  "scenes": {
+    "kelsuu-arch": {
+      "id": "kelsuu-arch",
+      "location": "Kel-Suu lake, Naryn Region",
+      "alt": "A rock arch above the turquoise water of Kel-Suu lake between grey cliffs.",
+      "credit": "Photo: Калачев Сергей, CC BY 3.0, via Wikimedia Commons",
+      "creator": "Калачев Сергей",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B5%D0%BB%D1%8C-%D0%A1%D1%83%D1%83_-_panoramio_(3).jpg",
+      "depthModel": "Depth Anything V2 Small",
+      "landscape": {
+        "width": 2560,
+        "height": 1440,
+        "focal": [
+          0.5,
+          0.5
+        ],
+        "avif": "/media/journey/kelsuu-arch/landscape-1280.avif 1280w, /media/journey/kelsuu-arch/landscape-1920.avif 1920w, /media/journey/kelsuu-arch/landscape-2560.avif 2560w",
+        "webp": "/media/journey/kelsuu-arch/landscape-1280.webp 1280w, /media/journey/kelsuu-arch/landscape-1920.webp 1920w, /media/journey/kelsuu-arch/landscape-2560.webp 2560w",
+        "jpg": "/media/journey/kelsuu-arch/landscape-1920.jpg",
+        "texture": "/media/journey/kelsuu-arch/landscape-tex-2560.webp",
+        "depth": "/media/journey/kelsuu-arch/landscape-depth.png",
+        "bytes": {
+          "landscape-1280.avif": 101102,
+          "landscape-1280.webp": 203300,
+          "landscape-1920.avif": 213888,
+          "landscape-1920.webp": 445520,
+          "landscape-2560.avif": 356362,
+          "landscape-2560.webp": 760190,
+          "landscape-1920.jpg": 398227,
+          "landscape-tex-2560.webp": 845290,
+          "landscape-depth.png": 57836
+        }
+      },
+      "portrait": {
+        "width": 1080,
+        "height": 1920,
+        "focal": [
+          0.5,
+          0.55
+        ],
+        "avif": "/media/journey/kelsuu-arch/portrait-720.avif 720w, /media/journey/kelsuu-arch/portrait-1080.avif 1080w, /media/journey/kelsuu-arch/portrait-1440.avif 1440w",
+        "webp": "/media/journey/kelsuu-arch/portrait-720.webp 720w, /media/journey/kelsuu-arch/portrait-1080.webp 1080w, /media/journey/kelsuu-arch/portrait-1440.webp 1440w",
+        "jpg": "/media/journey/kelsuu-arch/portrait-1080.jpg",
+        "texture": "/media/journey/kelsuu-arch/portrait-tex-1080.webp",
+        "depth": "/media/journey/kelsuu-arch/portrait-depth.png",
+        "bytes": {
+          "portrait-720.avif": 72033,
+          "portrait-720.webp": 146594,
+          "portrait-1080.avif": 147239,
+          "portrait-1080.webp": 319800,
+          "portrait-1440.avif": 267922,
+          "portrait-1440.webp": 524298,
+          "portrait-1080.jpg": 297297,
+          "portrait-tex-1080.webp": 355092,
+          "portrait-depth.png": 43576
+        }
+      }
+    },
+    "yurt": {
+      "id": "yurt",
+      "location": "Inside a yurt at Song-Köl",
+      "alt": "Inside a yurt: wooden lattice walls, a stove and kettle, the open door showing the pasture.",
+      "credit": "Photo: Thomas Depenbusch (Depi) from Cologne, Germany, CC BY 2.0, via Wikimedia Commons",
+      "creator": "Thomas Depenbusch (Depi) from Cologne, Germany",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Song_K%C3%B6l_lake,_Kyrgyzstan_(29441553104).jpg",
+      "depthModel": "Depth Anything V2 Small",
+      "landscape": {
+        "width": 2560,
+        "height": 1440,
+        "focal": [
+          0.5,
+          0.5
+        ],
+        "avif": "/media/journey/yurt/landscape-1280.avif 1280w, /media/journey/yurt/landscape-1920.avif 1920w, /media/journey/yurt/landscape-2560.avif 2560w",
+        "webp": "/media/journey/yurt/landscape-1280.webp 1280w, /media/journey/yurt/landscape-1920.webp 1920w, /media/journey/yurt/landscape-2560.webp 2560w",
+        "jpg": "/media/journey/yurt/landscape-1920.jpg",
+        "texture": "/media/journey/yurt/landscape-tex-2560.webp",
+        "depth": "/media/journey/yurt/landscape-depth.png",
+        "bytes": {
+          "landscape-1280.avif": 83657,
+          "landscape-1280.webp": 162286,
+          "landscape-1920.avif": 171987,
+          "landscape-1920.webp": 343676,
+          "landscape-2560.avif": 286664,
+          "landscape-2560.webp": 586532,
+          "landscape-1920.jpg": 335153,
+          "landscape-tex-2560.webp": 650514,
+          "landscape-depth.png": 78587
+        }
+      },
+      "portrait": {
+        "width": 1080,
+        "height": 1920,
+        "focal": [
+          0.5,
+          0.5
+        ],
+        "avif": "/media/journey/yurt/portrait-720.avif 720w, /media/journey/yurt/portrait-1080.avif 1080w",
+        "webp": "/media/journey/yurt/portrait-720.webp 720w, /media/journey/yurt/portrait-1080.webp 1080w",
+        "jpg": "/media/journey/yurt/portrait-1080.jpg",
+        "texture": "/media/journey/yurt/portrait-tex-1080.webp",
+        "depth": "/media/journey/yurt/portrait-depth.png",
+        "bytes": {
+          "portrait-720.avif": 75429,
+          "portrait-720.webp": 148792,
+          "portrait-1080.avif": 165438,
+          "portrait-1080.webp": 319714,
+          "portrait-1080.jpg": 298691,
+          "portrait-tex-1080.webp": 352486,
+          "portrait-depth.png": 46010
+        }
+      }
+    },
+    "tunduk": {
+      "id": "tunduk",
+      "location": "Issyk-Kul Region",
+      "alt": "A red wooden tunduk, the crown of a yurt, with radiating roof poles.",
+      "credit": "Photo: Ada Awa, CC BY-SA 2.0, via Wikimedia Commons",
+      "creator": "Ada Awa",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%A2%D2%AF%D0%BD%D0%B4%D2%AF%D0%BA.jpg",
+      "depthModel": "Depth Anything V2 Small",
+      "landscape": {
+        "width": 2560,
+        "height": 1440,
+        "focal": [
+          0.5,
+          0.5
+        ],
+        "avif": "/media/journey/tunduk/landscape-1280.avif 1280w, /media/journey/tunduk/landscape-1920.avif 1920w, /media/journey/tunduk/landscape-2560.avif 2560w",
+        "webp": "/media/journey/tunduk/landscape-1280.webp 1280w, /media/journey/tunduk/landscape-1920.webp 1920w, /media/journey/tunduk/landscape-2560.webp 2560w",
+        "jpg": "/media/journey/tunduk/landscape-1920.jpg",
+        "texture": "/media/journey/tunduk/landscape-tex-2560.webp",
+        "depth": "/media/journey/tunduk/landscape-depth.png",
+        "bytes": {
+          "landscape-1280.avif": 130079,
+          "landscape-1280.webp": 260402,
+          "landscape-1920.avif": 237846,
+          "landscape-1920.webp": 467394,
+          "landscape-2560.avif": 358521,
+          "landscape-2560.webp": 674760,
+          "landscape-1920.jpg": 471266,
+          "landscape-tex-2560.webp": 722450,
+          "landscape-depth.png": 162896
+        }
+      },
+      "portrait": {
+        "width": 1080,
+        "height": 1920,
+        "focal": [
+          0.5,
+          0.47
+        ],
+        "avif": "/media/journey/tunduk/portrait-720.avif 720w, /media/journey/tunduk/portrait-1080.avif 1080w, /media/journey/tunduk/portrait-1440.avif 1440w",
+        "webp": "/media/journey/tunduk/portrait-720.webp 720w, /media/journey/tunduk/portrait-1080.webp 1080w, /media/journey/tunduk/portrait-1440.webp 1440w",
+        "jpg": "/media/journey/tunduk/portrait-1080.jpg",
+        "texture": "/media/journey/tunduk/portrait-tex-1080.webp",
+        "depth": "/media/journey/tunduk/portrait-depth.png",
+        "bytes": {
+          "portrait-720.avif": 127471,
+          "portrait-720.webp": 262898,
+          "portrait-1080.avif": 234778,
+          "portrait-1080.webp": 474160,
+          "portrait-1440.avif": 354170,
+          "portrait-1440.webp": 681466,
+          "portrait-1080.jpg": 474662,
+          "portrait-tex-1080.webp": 510520,
+          "portrait-depth.png": 152629
+        }
+      }
+    }
+  }
+}

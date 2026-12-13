@@ -2,17 +2,17 @@
   "_note": "Location strings must be supported by the source's own evidence (assets/originals/PROVENANCE.json). Focal points are normalised (x, y) in the original image, chosen by visual review.",
   "scenes": {
     "mountain": {
-      "provenanceId": "mountain",
-      "location": "Ala-Archa National Park, Kyrgyzstan",
-      "alt": "Snow-dusted peaks above a forested gorge with golden autumn slopes in Ala-Archa National Park.",
+      "provenanceId": "kel-suu",
+      "location": "Kel-Suu lake, Naryn Region",
+      "alt": "Turquoise alpine lake between sheer grey cliffs, snow on the peaks behind, under a bright cloudy sky.",
       "focal": {
         "landscape": [
-          0.5,
-          0.42
+          0.45,
+          0.55
         ],
         "portrait": [
-          0.56,
-          0.45
+          0.42,
+          0.55
         ]
       }
     },

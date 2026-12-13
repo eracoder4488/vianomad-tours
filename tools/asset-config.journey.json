@@ -1,0 +1,50 @@
+{
+  "_note": "Journey mockup set: extra chapter scenes. Locations backed by PROVENANCE.json.",
+  "scenes": {
+    "kelsuu-arch": {
+      "provenanceId": "kel-suu-arch",
+      "location": "Kel-Suu lake, Naryn Region",
+      "alt": "A rock arch above the turquoise water of Kel-Suu lake between grey cliffs.",
+      "focal": {
+        "landscape": [
+          0.5,
+          0.55
+        ],
+        "portrait": [
+          0.62,
+          0.55
+        ]
+      }
+    },
+    "yurt": {
+      "provenanceId": "yurt-song-kol",
+      "location": "Inside a yurt at Song-Köl",
+      "alt": "Inside a yurt: wooden lattice walls, a stove and kettle, the open door showing the pasture.",
+      "focal": {
+        "landscape": [
+          0.5,
+          0.5
+        ],
+        "portrait": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "tunduk": {
+      "provenanceId": "tunduk",
+      "location": "Issyk-Kul Region",
+      "alt": "A red wooden tunduk, the crown of a yurt, with radiating roof poles.",
+      "focal": {
+        "landscape": [
+          0.5,
+          0.47
+        ],
+        "portrait": [
+          0.5,
+          0.47
+        ]
+      }
+    }
+  }
+}

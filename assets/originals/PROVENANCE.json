@@ -165,5 +165,156 @@
     "sha256": "5c3dcc3334ae2eb2009d309373e23b0e88be576a033691fae78c2fed2fe1f1f4",
     "commonsSha1": "e232845f4a6eec08a95f46b79191a868310aea32",
     "sha1Matches": true
+  },
+  {
+    "id": "kel-suu",
+    "localFile": "kel-suu-kalachev.jpg",
+    "commonsFileTitle": "File:Кель-Суу - panoramio.jpg",
+    "commonsPageUrl": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B5%D0%BB%D1%8C-%D0%A1%D1%83%D1%83_-_panoramio.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7e/%D0%9A%D0%B5%D0%BB%D1%8C-%D0%A1%D1%83%D1%83_-_panoramio.jpg",
+    "creator": "Калачев Сергей",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "attributionRequired": "true",
+    "requiredAttributionText": "Photo: Калачев Сергей, CC BY 3.0, via Wikimedia Commons",
+    "licenseStatus": "LICENSED (verified from Commons metadata 2026-12-13)",
+    "dateTaken": "2013-09-28",
+    "locationEvidence": {
+      "description": "Кель-Суу",
+      "categories": [
+        "Kol Teckeri"
+      ],
+      "coordinates": [
+        40.702505,
+        76.390687
+      ],
+      "originalSource": "https://web.archive.org/web/20161102145328/http://www.panoramio.com/photo/97111431",
+      "facts": "Wikipedia 'Köl-Suu': At-Bashy District, Naryn Region, 3514 m"
+    },
+    "gpsLat": 40.702505,
+    "gpsLon": 76.390687,
+    "width": 5184,
+    "height": 3456,
+    "byteSize": 9074600,
+    "sha256": "8735808714e32e4313faf105fe405306d9349cabcbd3d6136ef0342b4ba9588a",
+    "commonsSha1": "e6ed558bfbcac218662efece1a3dabcb862fe214",
+    "sha1Matches": true
+  },
+  {
+    "id": "kel-suu-arch",
+    "localFile": "kel-suu-arch-kalachev.jpg",
+    "commonsFileTitle": "File:Кель-Суу - panoramio (3).jpg",
+    "commonsPageUrl": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B5%D0%BB%D1%8C-%D0%A1%D1%83%D1%83_-_panoramio_(3).jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/70/%D0%9A%D0%B5%D0%BB%D1%8C-%D0%A1%D1%83%D1%83_-_panoramio_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "creator": "Калачев Сергей",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "attributionRequired": "true",
+    "requiredAttributionText": "Photo: Калачев Сергей, CC BY 3.0, via Wikimedia Commons",
+    "licenseStatus": "LICENSED (verified from Commons metadata 2026-12-13)",
+    "dateTaken": "Taken on 28 September 2013",
+    "locationEvidence": {
+      "description": "Кель-Суу",
+      "categories": [
+        "Kol Teckeri",
+        "Panoramio files uploaded by Panoramio upload bot",
+        "Panoramio images reviewed by trusted users",
+        "Photos from Panoramio",
+        "Files with coordinates missing SDC location of creation",
+        "Kyrgyzstan photographs taken on 2013-09-28"
+      ],
+      "coordinates": [
+        40.702407,
+        76.388497
+      ]
+    },
+    "gpsLat": 40.702407,
+    "gpsLon": 76.388497,
+    "width": 5184,
+    "height": 3456,
+    "byteSize": 9522918,
+    "sha256": "b5400b4fca2aced6bdbcb48e71ce223373575378e2623edee370e7130201b3a6",
+    "commonsSha1": "97c14eedda970ddd225fd282b082566246bb810f",
+    "sha1Matches": true,
+    "usage": "journey mockup (local)"
+  },
+  {
+    "id": "yurt-song-kol",
+    "localFile": "yurt-interior-song-kol-depenbusch.jpg",
+    "commonsFileTitle": "File:Song Köl lake, Kyrgyzstan (29441553104).jpg",
+    "commonsPageUrl": "https://commons.wikimedia.org/wiki/File:Song_K%C3%B6l_lake,_Kyrgyzstan_(29441553104).jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Song_K%C3%B6l_lake%2C_Kyrgyzstan_%2829441553104%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "creator": "Thomas Depenbusch (Depi) from Cologne, Germany",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "attributionRequired": "true",
+    "requiredAttributionText": "Photo: Thomas Depenbusch (Depi) from Cologne, Germany, CC BY 2.0, via Wikimedia Commons",
+    "licenseStatus": "LICENSED (verified from Commons metadata 2026-12-13)",
+    "dateTaken": "17 September 2016 (according to Exif data)",
+    "locationEvidence": {
+      "description": "inside yurt, yurt diameter is approximately 6 meters",
+      "categories": [
+        "Yurts in Kyrgyzstan",
+        "Photographs by Thomas Depenbusch",
+        "Files with coordinates missing SDC location of creation",
+        "Kyrgyzstan photographs taken on 2016-09-17",
+        "Flickr images reviewed by FlickreviewR 2",
+        "Images uploaded by Hiàn",
+        "Kyrgyz yurts",
+        "Interiors of yurts"
+      ],
+      "coordinates": [
+        41.860119,
+        75.267061
+      ]
+    },
+    "gpsLat": 41.860119,
+    "gpsLon": 75.267061,
+    "width": 3750,
+    "height": 2500,
+    "byteSize": 8583979,
+    "sha256": "2aba2822ad40e3b633dfaa325519ec78bed363d28635d4d281a3c5f02264adda",
+    "commonsSha1": "bf92061fda5f5dd858a22b2b2799aa966df1b5b8",
+    "sha1Matches": true,
+    "usage": "journey mockup (local)"
+  },
+  {
+    "id": "tunduk",
+    "localFile": "tunduk-ada-awa.jpg",
+    "commonsFileTitle": "File:Түндүк.jpg",
+    "commonsPageUrl": "https://commons.wikimedia.org/wiki/File:%D0%A2%D2%AF%D0%BD%D0%B4%D2%AF%D0%BA.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/83/%D0%A2%D2%AF%D0%BD%D0%B4%D2%AF%D0%BA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "creator": "Ada Awa",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "attributionRequired": "true",
+    "requiredAttributionText": "Photo: Ada Awa, CC BY-SA 2.0, via Wikimedia Commons",
+    "licenseStatus": "LICENSED (verified from Commons metadata 2026-12-13)",
+    "dateTaken": "2023-07-17 11:58:57",
+    "locationEvidence": {
+      "description": "Түндүк",
+      "categories": [
+        "Yurts",
+        "Yurts in Kyrgyzstan",
+        "Files with coordinates missing SDC location of creation",
+        "Flickr images reviewed by FlickreviewR 2",
+        "Kyrgyz yurts",
+        "Interiors of yurts",
+        "Flickr images missing SDC published in"
+      ],
+      "coordinates": [
+        42.172856,
+        77.248122
+      ]
+    },
+    "gpsLat": 42.172856,
+    "gpsLon": 77.248122,
+    "width": 3024,
+    "height": 3024,
+    "byteSize": 3478800,
+    "sha256": "8163f8c2059e6d9f24e1cc1930b033e8cabff8df652738c77c99e5f806f31d15",
+    "commonsSha1": "3209abc27139c5b34fcbf11473a56cb3fd6772cc",
+    "sha1Matches": true,
+    "usage": "journey mockup (local)"
   }
 ]

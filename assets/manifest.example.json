@@ -3,27 +3,30 @@
     {
       "id": "mountain",
       "status": "test-asset (freely licensed; review before production)",
-      "location": "Ala-Archa National Park, Kyrgyzstan",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ala_Archa_panorama_02.jpg",
-      "creator": "Davide Mauro",
-      "license": "CC BY-SA 4.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-      "attribution": "Photo: Davide Mauro, CC BY-SA 4.0, via Wikimedia Commons",
+      "location": "Kel-Suu lake, Naryn Region",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B5%D0%BB%D1%8C-%D0%A1%D1%83%D1%83_-_panoramio.jpg",
+      "creator": "Калачев Сергей",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "attribution": "Photo: Калачев Сергей, CC BY 3.0, via Wikimedia Commons",
       "locationEvidence": {
-        "description": "Ala-Archa panorama",
+        "description": "Кель-Суу",
         "categories": [
-          "Ala-Archa National Park",
-          "CC-BY-SA-4.0",
-          "Self-published work"
+          "Kol Teckeri"
         ],
-        "coordinates": null
+        "coordinates": [
+          40.702505,
+          76.390687
+        ],
+        "originalSource": "https://web.archive.org/web/20161102145328/http://www.panoramio.com/photo/97111431",
+        "facts": "Wikipedia 'Köl-Suu': At-Bashy District, Naryn Region, 3514 m"
       },
       "original": {
-        "file": "mountain-ala-archa.jpg",
-        "width": 6000,
-        "height": 4000,
-        "bytes": 6718613,
-        "sha256": "10c612f276d3f3d312e80e0f5f3c94399499d5585f46953489d84842f6d24abe"
+        "file": "kel-suu-kalachev.jpg",
+        "width": 5184,
+        "height": 3456,
+        "bytes": 9074600,
+        "sha256": "8735808714e32e4313faf105fe405306d9349cabcbd3d6136ef0342b4ba9588a"
       },
       "derivatives": "cropped, resized, re-encoded; depth map estimated (Depth Anything V2 Small)",
       "desktopPath": "/media/mountain/landscape-1920.jpg",
@@ -34,26 +37,26 @@
       },
       "bytes": {
         "landscape": {
-          "landscape-1280.avif": 75950,
-          "landscape-1280.webp": 152144,
-          "landscape-1920.avif": 158223,
-          "landscape-1920.webp": 317554,
-          "landscape-2560.avif": 275402,
-          "landscape-2560.webp": 548854,
-          "landscape-1920.jpg": 304374,
-          "landscape-tex-2560.webp": 599388,
-          "landscape-depth.png": 57153
+          "landscape-1280.avif": 85185,
+          "landscape-1280.webp": 157458,
+          "landscape-1920.avif": 189603,
+          "landscape-1920.webp": 358844,
+          "landscape-2560.avif": 326162,
+          "landscape-2560.webp": 620160,
+          "landscape-1920.jpg": 321235,
+          "landscape-tex-2560.webp": 693202,
+          "landscape-depth.png": 35123
         },
         "portrait": {
-          "portrait-720.avif": 69920,
-          "portrait-720.webp": 140394,
-          "portrait-1080.avif": 150099,
-          "portrait-1080.webp": 305976,
-          "portrait-1440.avif": 248381,
-          "portrait-1440.webp": 495864,
-          "portrait-1080.jpg": 286623,
-          "portrait-tex-1080.webp": 328808,
-          "portrait-depth.png": 48446
+          "portrait-720.avif": 86039,
+          "portrait-720.webp": 160186,
+          "portrait-1080.avif": 180437,
+          "portrait-1080.webp": 340312,
+          "portrait-1440.avif": 302848,
+          "portrait-1440.webp": 564646,
+          "portrait-1080.jpg": 315180,
+          "portrait-tex-1080.webp": 379534,
+          "portrait-depth.png": 28256
         }
       },
       "reviewStatus": "pending user review"
