@@ -131,5 +131,39 @@
     "height": 1480,
     "byteSize": 766187,
     "sha256": "15c5df4806517e654cfb0fabb53aedbaae16b2603d8a1dcd0bd75294da67697f"
+  },
+  {
+    "id": "jailoo",
+    "localFile": "jailoo-song-kul.jpg",
+    "commonsFileTitle": "File:Yurt Camp in Song kol region.jpg",
+    "commonsPageUrl": "https://commons.wikimedia.org/wiki/File:Yurt_Camp_in_Song_kol_region.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/Yurt_Camp_in_Song_kol_region.jpg",
+    "creator": "Kondephy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attributionRequired": "true",
+    "requiredAttributionText": "Photo: Kondephy, CC BY-SA 4.0, via Wikimedia Commons",
+    "licenseStatus": "LICENSED (verified from Commons metadata 2026-12-13)",
+    "dateTaken": "2017-08-14 06:02:48",
+    "locationEvidence": {
+      "description": "Yurt camp approx. 10 km from Son Kul lake",
+      "categories": [
+        "Song Kol",
+        "CC-BY-SA-4.0",
+        "Self-published work"
+      ],
+      "coordinates": [
+        42.013593,
+        75.119694
+      ]
+    },
+    "gpsLat": 42.013593,
+    "gpsLon": 75.119694,
+    "width": 4272,
+    "height": 2848,
+    "byteSize": 3700030,
+    "sha256": "5c3dcc3334ae2eb2009d309373e23b0e88be576a033691fae78c2fed2fe1f1f4",
+    "commonsSha1": "e232845f4a6eec08a95f46b79191a868310aea32",
+    "sha1Matches": true
   }
 ]

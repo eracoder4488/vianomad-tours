@@ -1,5 +1,6 @@
 import { gsap } from "gsap";
 import { POSES, TIMING, type RigPose } from "./choreography";
+import type { MistMask } from "./mist";
 
 type Listener = (progress: number) => void;
 
@@ -15,6 +16,10 @@ export class Director {
   private holdListeners = new Set<Listener>();
   private flightListeners = new Set<Listener>();
   flightProgress = 0;
+  /** Chapter II mask, created by the UI on the client; the cloud shader reads it. */
+  mist: MistMask | null = null;
+  /** 0 = mask ignored, 1 = mask clears clouds. */
+  mistMaskOn = 0;
 
   onHold(fn: Listener) {
     this.holdListeners.add(fn);
@@ -119,7 +124,44 @@ export class Director {
     this.setPose({ ...POSES.arrived });
   }
 
+  /** Chapter II, part 1: mist rolls through the valley; behind it the scene becomes the jailoo. */
+  enterMist(handlers: { onCut?: () => void; onEnd: () => void }) {
+    this.kill();
+    this.mist?.reset();
+    this.mistMaskOn = 0;
+    const tl = gsap.timeline({ onComplete: handlers.onEnd });
+    const { scene: _a, ...out } = POSES.mistOut;
+    tl.to(this.pose, { ...out, duration: TIMING.mistEnterS * 0.65, ease: "power2.inOut" });
+    tl.call(() => {
+      Object.assign(this.pose, POSES.mistIn);
+      this.mistMaskOn = 1;
+      handlers.onCut?.();
+    });
+    tl.to(this.pose, { lift: 0, duration: TIMING.mistEnterS * 0.35, ease: "sine.out" });
+    this.tl = tl;
+  }
+
+  /** Chapter II, part 2: the mist dissolves (after enough was cleared by hand, or on request). */
+  revealPasture(onEnd: () => void) {
+    this.kill();
+    this.pose.scene = 2;
+    const mask = { k: 0 };
+    const tl = gsap.timeline({ onComplete: onEnd });
+    const { scene: _a, ...to } = POSES.pasture;
+    tl.to(this.pose, { ...to, duration: TIMING.mistRevealS, ease: "power2.out" }, 0);
+    tl.to(mask, { k: 0.5, duration: TIMING.mistRevealS * 0.8, ease: "power1.in", onUpdate: () => this.mist?.fill(mask.k * 0.25) }, 0);
+    this.tl = tl;
+  }
+
+  /** Jump straight to Chapter II's settled pasture (reduced motion, navigation). */
+  pastureNow() {
+    this.kill();
+    this.mistMaskOn = 0;
+    this.setPose({ ...POSES.pasture });
+  }
+
   replay() {
+    this.mistMaskOn = 0;
     this.kill();
     this.holdProgress = 0;
     this.flightProgress = 0;

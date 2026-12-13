@@ -16,3 +16,20 @@ Branch `v0.4-follow-the-eagle`. Principles taken from the primary reference (see
 
 ## Next
 Chapter framework (chapter registry, per-chapter streaming, pictogram navigation) and Chapter II with a new gesture. Licensed Kyrgyz music stems needed for the score.
+
+# V0.5 (part 2) — chapter framework + Chapter II "The Jailoo" (2026-12-13)
+
+| Item | Status | Notes |
+|---|---|---|
+| Chapter registry | **actual** | `lib/chapters.ts`: five chapters, I and II built, III–V untitled and not built (no invented content). Pure `mistReducer` (off → entering → misty → revealing → arrived), unit-tested |
+| Chapter menu | **actual** | "0N / 05" trigger (44 px) opens a list with ridge / yurt pictograms; III–V disabled "Coming soon"; Escape closes; replaces the static ticks |
+| Per-chapter streaming | **actual** | Jailoo textures are requested only once the flight starts, Chapter I arrives, or Chapter II is chosen; the mist waits for them |
+| Chapter II photo | **licensed** | `assets/originals/jailoo-song-kul.jpg` — Wikimedia Commons "Yurt Camp in Song kol region.jpg", Kondephy, CC BY-SA 4.0, 4272×2848, 2017-08-14, ~10 km from Son-Kul (GPS in PROVENANCE.json). SHA-1 matches Commons. Credited on screen and in Story & credits |
+| Drag to clear the mist | **actual** | `lib/mist.ts` paints a 160 px-wide mask (blurred copy uploaded as a texture only when it changes); the cloud shader thins and feathers the mist where painted. Clearing ≥ 35 % dissolves the rest. Brush scales with screen area so phones and desktops need similar effort; `touch-action: none` only while misty |
+| Non-drag routes | **actual** | "Clear the mist" button (keyboard/screen reader; its ring shows drag progress); poster route uses a CSS veil and the button; reduced motion resolves instantly |
+| Sound | **placeholder** | Two new mixes: mist (wind up, no motif) and pasture (motif returns). Still synthesized |
+
+## Evidence
+- `pnpm typecheck` clean; `pnpm test` **24/24**; `pnpm exec playwright test --project=chromium --project=firefox` **44/44**. New tests: drag clears the mist on desktop 1440×900 and phone 390×844 (arrival heading, back to Chapter I, no console errors), keyboard button route, chapter menu (III–V disabled, Escape, navigation to II), reduced motion.
+- Frame time (SwiftShader, local, noisy machine): Chapter I unchanged against a build with the previous cloud shader (42–55 ms vs 45–54 ms at 1440×900; 24 ms at 390×844). While misty: +~10–15 % (75 / 28 ms). A first version thinned Chapter I clouds by mistake (mask term not gated) — caught by this A/B and fixed.
+- Not tested: WebKit, physical touch devices, screen reader; audio still not heard by a human.

@@ -70,6 +70,8 @@ export const cloudFragment = /* glsl */ `
   uniform float uAspect;
   uniform vec3 uLit;
   uniform vec3 uShade;
+  uniform sampler2D uMask; // Chapter II: white = cleared by the visitor
+  uniform float uMaskOn;
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -117,11 +119,30 @@ export const cloudFragment = /* glsl */ `
     float band = smoothstep(0.52, 0.78, n) * bandMask * uBand;
 
     // Coverage: threshold falls as coverage rises; fully opaque at 1.
-    float t = mix(1.05, -0.2, uCoverage);
-    float cover = smoothstep(t, t + 0.28, n);
-    cover = max(cover, smoothstep(0.82, 1.0, uCoverage));
+    // Cleared areas thin the mist with wispy, noise-broken edges.
+    // Wide soft sample of the (already blurred) mask, 7 taps, so clearings feather like real mist.
+    float m = 0.0;
+    if (uMaskOn > 0.0) {
+      vec2 k = vec2(0.06 / uAspect, 0.06);
+      m = texture2D(uMask, uv).r * 0.28;
+      m += texture2D(uMask, uv + vec2(1.0, 0.0) * k).r * 0.12;
+      m += texture2D(uMask, uv + vec2(-1.0, 0.0) * k).r * 0.12;
+      m += texture2D(uMask, uv + vec2(0.5, 0.866) * k).r * 0.12;
+      m += texture2D(uMask, uv + vec2(-0.5, 0.866) * k).r * 0.12;
+      m += texture2D(uMask, uv + vec2(0.5, -0.866) * k).r * 0.12;
+      m += texture2D(uMask, uv + vec2(-0.5, -0.866) * k).r * 0.12;
+      m *= uMaskOn;
+    }
+    // Gated by m so untouched mist (and all of Chapter I) is exactly unchanged.
+    float hole = m > 0.002 ? smoothstep(0.05, 0.95, m * 1.15 - (n - 0.5) * 1.8) * smoothstep(0.0, 0.12, m) : 0.0;
+    float cov = uCoverage * (1.0 - hole);
+    band *= 1.0 - hole;
 
-    float alpha = clamp(max(band, cover), 0.0, 1.0);
+    float t = mix(1.05, -0.2, cov);
+    float cover = smoothstep(t, t + 0.28, n);
+    cover = max(cover, smoothstep(0.82, 1.0, cov));
+
+    float alpha = clamp(max(band, cover), 0.0, 1.0) * (1.0 - hole); // feathered, wispy clearing
     float light = clamp(0.55 + (n - a.a) * 2.2, 0.0, 1.0);
     vec3 col = mix(uShade, uLit, light);
     gl_FragColor = vec4(col, alpha);

@@ -140,7 +140,13 @@ function Flight({ model, director }: { model: THREE.Group; director: Director })
     const od = EAGLE.distance * (1 + 0.18 * Math.cos(w));
 
     let sx: number, sy: number, d: number, lead: number;
-    if (pose.scene === 0) {
+    if (pose.scene === 2) {
+      // Chapter II: the eagle circles high over the pasture once the mist thins.
+      lead = 0.15;
+      sx = ox;
+      sy = oy;
+      d = od;
+    } else if (pose.scene === 0) {
       // Lead: pull to centre, climb slightly and recede into the cloud wall.
       lead = out;
       sx = THREE.MathUtils.lerp(ox, 0, out);
@@ -153,7 +159,7 @@ function Flight({ model, director }: { model: THREE.Group; director: Director })
       sy = THREE.MathUtils.lerp(0.12, EAGLE.exitY, back);
       d = THREE.MathUtils.lerp(EAGLE.distance + EAGLE.recede * 0.6, EAGLE.distance * 0.8, back);
     }
-    rig.outer.visible = back < 0.999;
+    rig.outer.visible = pose.scene === 2 ? pose.clouds < 0.65 : back < 0.999;
 
     // Camera-relative → world (camera looks down -z, no rotation in this rig).
     tmp.cam.copy(cam.position);

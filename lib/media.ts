@@ -19,7 +19,7 @@ export interface ImageSet {
 }
 
 export interface SceneMedia {
-  id: "mountain" | "valley";
+  id: "mountain" | "valley" | "jailoo";
   /** Location exactly as supported by the source's own evidence. */
   location: string;
   alt: string;
@@ -35,5 +35,6 @@ export interface SceneMedia {
 
 export interface MediaManifest {
   generatedAt: string;
-  scenes: { mountain: SceneMedia; valley: SceneMedia };
+  /** jailoo (Chapter II) is optional so older manifests still type-check. */
+  scenes: { mountain: SceneMedia; valley: SceneMedia; jailoo?: SceneMedia };
 }

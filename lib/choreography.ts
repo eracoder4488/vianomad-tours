@@ -18,6 +18,9 @@ export const TIMING = {
   posterFadeMs: 900,
   /** Extra time after flightS before a stalled flight is forced to arrival. */
   flightWatchdogMs: 4000,
+  /** Chapter II: valley → mist (s), and mist dissolving after enough is cleared (s). */
+  mistEnterS: 1.8,
+  mistRevealS: 2.6,
 } as const;
 
 export interface RigPose {
@@ -26,8 +29,8 @@ export interface RigPose {
   pan: number;
   fovScale: number;
   clouds: number;
-  /** 0 = mountain shot visible, 1 = valley shot visible. Swaps only at full occlusion. */
-  scene: 0 | 1;
+  /** 0 = mountain, 1 = valley (Chapter I), 2 = jailoo (Chapter II). Swaps only at full occlusion. */
+  scene: 0 | 1 | 2;
 }
 
 export const POSES = {
@@ -36,6 +39,10 @@ export const POSES = {
   cutOut: { dolly: 0.52, lift: 0.05, pan: 0.015, fovScale: 0.9, clouds: 1, scene: 0 },
   cutIn: { dolly: 0.62, lift: 0.04, pan: -0.02, fovScale: 0.92, clouds: 1, scene: 1 },
   arrived: { dolly: 1, lift: 0, pan: 0, fovScale: 1, clouds: 0, scene: 1 },
+  // Chapter II: the valley fills with mist, the jailoo waits behind it.
+  mistOut: { dolly: 0.84, lift: 0.02, pan: 0, fovScale: 0.95, clouds: 1, scene: 1 },
+  mistIn: { dolly: 0.9, lift: 0.01, pan: 0, fovScale: 0.97, clouds: 1, scene: 2 },
+  pasture: { dolly: 1, lift: 0, pan: 0, fovScale: 1, clouds: 0, scene: 2 },
 } satisfies Record<string, RigPose>;
 
 /** Idle drift amplitudes (fractions of plane size); disabled for reduced motion. */

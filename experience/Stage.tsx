@@ -30,6 +30,9 @@ interface StageProps {
   onReady: () => void;
   onFail: () => void;
   onContextLost: () => void;
+  /** Stream Chapter II textures (set once Chapter I is nearly done, or on navigation). */
+  wantJailoo: boolean;
+  onJailooReady: () => void;
 }
 
 interface SceneTextures {
@@ -105,6 +108,32 @@ export default function Stage(props: StageProps) {
 
   useEffect(() => () => setTex((prev) => (dispose(prev), null)), []);
 
+  // Per-chapter streaming: Chapter II's photo loads only when it is about to be needed.
+  const [jailoo, setJailoo] = useState<SceneTextures | null>(null);
+  const { wantJailoo, onJailooReady } = props;
+  useEffect(() => {
+    const set = media.scenes.jailoo?.[orientation];
+    if (!wantJailoo || !set) return;
+    let alive = true;
+    const loader = new THREE.TextureLoader();
+    Promise.all([loadTexture(loader, set.texture, true), loadTexture(loader, set.depth, false)]).then(
+      ([map, depth]) => {
+        if (!alive) return (map.dispose(), depth.dispose());
+        setJailoo((prev) => {
+          prev?.map.dispose();
+          prev?.depth.dispose();
+          return { map, depth, aspect: set.width / set.height };
+        });
+        onJailooReady();
+      },
+      () => alive && onFail(),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [wantJailoo, media, orientation, onJailooReady, onFail]);
+  useEffect(() => () => setJailoo((prev) => (prev?.map.dispose(), prev?.depth.dispose(), null)), []);
+
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 768;
   const quality = useMemo(
     () =>
@@ -139,6 +168,7 @@ export default function Stage(props: StageProps) {
         <>
           <PhotoPlane scene={0} textures={tex.mountain} director={props.director} small={small} />
           <PhotoPlane scene={1} textures={tex.valley} director={props.director} small={small} />
+          {jailoo && <PhotoPlane scene={2} textures={jailoo} director={props.director} small={small} />}
           <Rig director={props.director} look={props.look} />
           <fog attach="fog" args={["#c9d3d6", 10, 70]} />
           {eagleOn && <Eagle director={props.director} />}
@@ -167,7 +197,7 @@ function coverSize(viewAspect: number, imgAspect: number) {
   return { w: planeH * imgAspect, h: planeH };
 }
 
-function PhotoPlane(p: { scene: 0 | 1; textures: SceneTextures; director: Director; small: boolean }) {
+function PhotoPlane(p: { scene: 0 | 1 | 2; textures: SceneTextures; director: Director; small: boolean }) {
   const mesh = useRef<THREE.Mesh>(null);
   const size = useThree((s) => s.size);
   const geometry = useMemo(() => {
@@ -250,15 +280,38 @@ function Clouds(p: { director: Director; small: boolean }) {
           uAspect: { value: 1 },
           uLit: { value: new THREE.Color("#f4f1ea") },
           uShade: { value: new THREE.Color("#9aa7ad") },
+          uMask: { value: BLACK },
+          uMaskOn: { value: 0 },
         },
       }),
     [p.small],
   );
   const geometry = useMemo(() => new THREE.PlaneGeometry(2, 2), []);
   useEffect(() => () => (geometry.dispose(), material.dispose()), [geometry, material]);
+  // Chapter II mask: the visitor's cleared strokes, re-uploaded only when they change.
+  const mask = useRef<{ tex: THREE.CanvasTexture | null; version: number; h: number }>({ tex: null, version: -1, h: 0 });
+  useEffect(() => () => mask.current.tex?.dispose(), []);
   useFrame(({ clock }) => {
     const pose = p.director.pose;
     const u = material.uniforms;
+    const mist = p.director.mist;
+    if (mist) {
+      const m = mask.current;
+      if (!m.tex || m.h !== mist.canvas.height) {
+        m.tex?.dispose();
+        m.tex = new THREE.CanvasTexture(mist.canvas);
+        m.tex.minFilter = m.tex.magFilter = THREE.LinearFilter;
+        m.tex.generateMipmaps = false;
+        m.h = mist.canvas.height;
+        m.version = -1;
+      }
+      if (m.version !== mist.version) {
+        m.tex.needsUpdate = true;
+        m.version = mist.version;
+      }
+      u.uMask.value = m.tex;
+    }
+    u.uMaskOn.value = p.director.mistMaskOn;
     u.uTime.value = clock.elapsedTime;
     u.uCoverage.value = pose.clouds;
     u.uTravel.value = 1 - pose.dolly;
@@ -266,6 +319,12 @@ function Clouds(p: { director: Director; small: boolean }) {
   });
   return <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={10} />;
 }
+
+const BLACK = (() => {
+  const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+})();
 
 function Film({ small }: { small: boolean }) {
   const size = useThree((s) => s.size);

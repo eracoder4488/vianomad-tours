@@ -1,5 +1,6 @@
 {
-  "generatedAt": "2026-12-13T07:56:03.506Z",
+  "generatedAt": "2026-12-13T09:18:50.007Z",
+  "set": "default",
   "scenes": {
     "mountain": {
       "id": "mountain",
@@ -116,6 +117,65 @@
           "portrait-1080.jpg": 214801,
           "portrait-tex-1080.webp": 244358,
           "portrait-depth.png": 52773
+        }
+      }
+    },
+    "jailoo": {
+      "id": "jailoo",
+      "location": "Yurt camp near Song-Kul lake",
+      "alt": "White yurts and grazing horses on a green summer pasture below a rounded mountain, under a cloudy sky.",
+      "credit": "Photo: Kondephy, CC BY-SA 4.0, via Wikimedia Commons",
+      "creator": "Kondephy",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yurt_Camp_in_Song_kol_region.jpg",
+      "depthModel": "Depth Anything V2 Small",
+      "landscape": {
+        "width": 2560,
+        "height": 1440,
+        "focal": [
+          0.6,
+          0.55
+        ],
+        "avif": "/media/jailoo/landscape-1280.avif 1280w, /media/jailoo/landscape-1920.avif 1920w, /media/jailoo/landscape-2560.avif 2560w",
+        "webp": "/media/jailoo/landscape-1280.webp 1280w, /media/jailoo/landscape-1920.webp 1920w, /media/jailoo/landscape-2560.webp 2560w",
+        "jpg": "/media/jailoo/landscape-1920.jpg",
+        "texture": "/media/jailoo/landscape-tex-2560.webp",
+        "depth": "/media/jailoo/landscape-depth.png",
+        "bytes": {
+          "landscape-1280.avif": 70798,
+          "landscape-1280.webp": 130978,
+          "landscape-1920.avif": 143160,
+          "landscape-1920.webp": 249928,
+          "landscape-2560.avif": 225080,
+          "landscape-2560.webp": 376024,
+          "landscape-1920.jpg": 281565,
+          "landscape-tex-2560.webp": 406754,
+          "landscape-depth.png": 36662
+        }
+      },
+      "portrait": {
+        "width": 1080,
+        "height": 1920,
+        "focal": [
+          0.5,
+          0.6
+        ],
+        "avif": "/media/jailoo/portrait-720.avif 720w, /media/jailoo/portrait-1080.avif 1080w, /media/jailoo/portrait-1440.avif 1440w",
+        "webp": "/media/jailoo/portrait-720.webp 720w, /media/jailoo/portrait-1080.webp 1080w, /media/jailoo/portrait-1440.webp 1440w",
+        "jpg": "/media/jailoo/portrait-1080.jpg",
+        "texture": "/media/jailoo/portrait-tex-1080.webp",
+        "depth": "/media/jailoo/portrait-depth.png",
+        "bytes": {
+          "portrait-720.avif": 59282,
+          "portrait-720.webp": 101564,
+          "portrait-1080.avif": 110789,
+          "portrait-1080.webp": 175760,
+          "portrait-1440.avif": 164958,
+          "portrait-1440.webp": 253534,
+          "portrait-1080.jpg": 227529,
+          "portrait-tex-1080.webp": 197508,
+          "portrait-depth.png": 36271
         }
       }
     }

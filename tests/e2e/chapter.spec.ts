@@ -291,3 +291,84 @@ test.describe("fallbacks", () => {
     await expect(stage(page)).toHaveAttribute("data-phase", "arrived");
   });
 });
+
+test.describe("chapter II — the jailoo", () => {
+  const mist = (p: Page) => stage(p);
+
+  async function toChapter2(page: Page) {
+    await page.goto("/");
+    await settle(page);
+    await page.getByRole("button", { name: "Skip" }).click();
+    await page.getByRole("button", { name: /Continue to Chapter II/ }).click();
+    await expect(mist(page)).toHaveAttribute("data-chapter", "2");
+  }
+
+  for (const vp of [
+    { name: "desktop", width: 1440, height: 900 },
+    { name: "phone", width: 390, height: 844 },
+  ]) {
+    test(`${vp.name}: drag clears the mist, arrival, back to chapter I`, async ({ page }) => {
+      test.setTimeout(90_000);
+      const errors = watchErrors(page);
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await toChapter2(page);
+      const renderer = await stage(page).getAttribute("data-renderer");
+      await expect(mist(page)).toHaveAttribute("data-mist", "misty", { timeout: 20_000 });
+      if (renderer === "webgl") {
+        const W = vp.width, H = vp.height;
+        await page.mouse.move(W * 0.12, H * 0.2);
+        await page.mouse.down();
+        for (let row = 0; row < 6 && (await mist(page).getAttribute("data-mist")) === "misty"; row++) {
+          const y = H * (0.18 + row * 0.13);
+          for (let i = 0; i <= 12; i++) await page.mouse.move(W * (row % 2 ? 0.88 - 0.064 * i : 0.12 + 0.064 * i), y, { steps: 2 });
+        }
+        await page.mouse.up();
+      } else {
+        await page.getByRole("button", { name: "Clear the mist" }).click();
+      }
+      await expect(mist(page)).toHaveAttribute("data-mist", "arrived", { timeout: 20_000 });
+      await expect(page.getByRole("heading", { level: 2, name: /Song-Kul/ })).toBeVisible();
+      await page.screenshot({ path: `test-results/screens/${vp.name}-ch2-arrival.png` });
+      await page.getByRole("button", { name: "Chapter I" }).click();
+      await expect(mist(page)).toHaveAttribute("data-chapter", "1");
+      await expect(stage(page)).toHaveAttribute("data-phase", "ready");
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("keyboard: Clear the mist button reveals without dragging", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await toChapter2(page);
+    const btn = page.getByRole("button", { name: "Clear the mist" });
+    await btn.focus();
+    await page.keyboard.press("Enter");
+    await expect(mist(page)).toHaveAttribute("data-mist", "arrived", { timeout: 20_000 });
+  });
+
+  test("chapter menu: II reachable, III–V disabled, Escape closes", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await settle(page);
+    const trigger = page.getByRole("button", { name: /Chapters: chapter 1 of 5/ });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("button", { name: /Coming soon/ })).toHaveCount(3);
+    for (const b of await page.getByRole("button", { name: /Coming soon/ }).all()) await expect(b).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await trigger.click();
+    await page.getByRole("button", { name: /The Jailoo/ }).click();
+    await expect(mist(page)).toHaveAttribute("data-chapter", "2");
+    await expect(page.getByRole("button", { name: /Chapters: chapter 2 of 5/ })).toBeVisible();
+  });
+
+  test("reduced motion: chapter II resolves without animation", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await passGate(page);
+    await page.getByRole("button", { name: "Skip" }).click();
+    await page.getByRole("button", { name: /Continue to Chapter II/ }).click();
+    await expect(mist(page)).toHaveAttribute("data-mist", "arrived", { timeout: 5_000 });
+  });
+});

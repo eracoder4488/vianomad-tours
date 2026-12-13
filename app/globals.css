@@ -173,3 +173,19 @@ html[data-entered] .vn-gated { opacity: 1; }
   .vn-film::before, .vn-gate__enter::after { animation: none !important; }
   .vn-reveal > *, .vn-reveal--late, .vn-gate__enter { animation: none !important; }
 }
+
+/* ---- V0.5: chapter menu ---- */
+.vn-chapters {
+  position: absolute; left: 0; bottom: calc(100% + 0.5rem); z-index: 30; min-width: 14rem;
+  padding: 0.375rem; border-radius: 4px; list-style: none; margin: 0;
+  background: rgba(14, 28, 22, 0.94); border: 1px solid rgba(235, 229, 217, 0.14);
+  animation: vn-rise 300ms cubic-bezier(.2,.8,.2,1) both;
+}
+.vn-chapters__item {
+  display: flex; width: 100%; min-height: 2.75rem; align-items: center; gap: 0.75rem;
+  padding: 0 0.75rem; border-radius: 3px; text-align: left; font-size: 0.875rem; color: var(--color-felt);
+}
+.vn-chapters__item:hover:not(:disabled) { background: rgba(235, 229, 217, 0.08); }
+.vn-chapters__item[aria-current] { color: var(--color-gold-light); }
+.vn-chapters__item:disabled { color: rgba(235, 229, 217, 0.62); cursor: not-allowed; }
+.vn-chapters__num { width: 1.75rem; font-size: 0.7rem; letter-spacing: 0.16em; opacity: 0.75; }

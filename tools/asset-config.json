@@ -5,13 +5,46 @@
       "provenanceId": "mountain",
       "location": "Ala-Archa National Park, Kyrgyzstan",
       "alt": "Snow-dusted peaks above a forested gorge with golden autumn slopes in Ala-Archa National Park.",
-      "focal": { "landscape": [0.5, 0.42], "portrait": [0.56, 0.45] }
+      "focal": {
+        "landscape": [
+          0.5,
+          0.42
+        ],
+        "portrait": [
+          0.56,
+          0.45
+        ]
+      }
     },
     "valley": {
       "provenanceId": "valley",
       "location": "Altyn Arashan, near Karakol",
       "alt": "A mountain river runs over boulders through a green valley lined with spruce, under low cloud.",
-      "focal": { "landscape": [0.5, 0.5], "portrait": [0.42, 0.55] }
+      "focal": {
+        "landscape": [
+          0.5,
+          0.5
+        ],
+        "portrait": [
+          0.42,
+          0.55
+        ]
+      }
+    },
+    "jailoo": {
+      "provenanceId": "jailoo",
+      "location": "Yurt camp near Song-Kul lake",
+      "alt": "White yurts and grazing horses on a green summer pasture below a rounded mountain, under a cloudy sky.",
+      "focal": {
+        "landscape": [
+          0.6,
+          0.62
+        ],
+        "portrait": [
+          0.62,
+          0.6
+        ]
+      }
     }
   }
 }

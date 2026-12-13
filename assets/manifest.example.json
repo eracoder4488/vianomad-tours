@@ -116,6 +116,67 @@
         }
       },
       "reviewStatus": "pending user review"
+    },
+    {
+      "id": "jailoo",
+      "status": "test-asset (freely licensed; review before production)",
+      "location": "Yurt camp near Song-Kul lake",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yurt_Camp_in_Song_kol_region.jpg",
+      "creator": "Kondephy",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Photo: Kondephy, CC BY-SA 4.0, via Wikimedia Commons",
+      "locationEvidence": {
+        "description": "Yurt camp approx. 10 km from Son Kul lake",
+        "categories": [
+          "Song Kol",
+          "CC-BY-SA-4.0",
+          "Self-published work"
+        ],
+        "coordinates": [
+          42.013593,
+          75.119694
+        ]
+      },
+      "original": {
+        "file": "jailoo-song-kul.jpg",
+        "width": 4272,
+        "height": 2848,
+        "bytes": 3700030,
+        "sha256": "5c3dcc3334ae2eb2009d309373e23b0e88be576a033691fae78c2fed2fe1f1f4"
+      },
+      "derivatives": "cropped, resized, re-encoded; depth map estimated (Depth Anything V2 Small)",
+      "desktopPath": "/media/jailoo/landscape-1920.jpg",
+      "mobilePath": "/media/jailoo/portrait-1080.jpg",
+      "depthPath": {
+        "landscape": "/media/jailoo/landscape-depth.png",
+        "portrait": "/media/jailoo/portrait-depth.png"
+      },
+      "bytes": {
+        "landscape": {
+          "landscape-1280.avif": 70798,
+          "landscape-1280.webp": 130978,
+          "landscape-1920.avif": 143160,
+          "landscape-1920.webp": 249928,
+          "landscape-2560.avif": 225080,
+          "landscape-2560.webp": 376024,
+          "landscape-1920.jpg": 281565,
+          "landscape-tex-2560.webp": 406754,
+          "landscape-depth.png": 36662
+        },
+        "portrait": {
+          "portrait-720.avif": 59282,
+          "portrait-720.webp": 101564,
+          "portrait-1080.avif": 110789,
+          "portrait-1080.webp": 175760,
+          "portrait-1440.avif": 164958,
+          "portrait-1440.webp": 253534,
+          "portrait-1080.jpg": 227529,
+          "portrait-tex-1080.webp": 197508,
+          "portrait-depth.png": 36271
+        }
+      },
+      "reviewStatus": "pending user review"
     }
   ]
 }

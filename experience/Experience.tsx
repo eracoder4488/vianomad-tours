@@ -9,6 +9,8 @@ import { ENTERED_KEY, EntryGate } from "./EntryGate";
 import { TIMING } from "@/lib/choreography";
 import { Director } from "@/lib/director";
 import { chapterReducer, initialChapterState, type ChapterState } from "@/lib/interaction";
+import { CHAPTERS, MIST_CLEAR_THRESHOLD, initialMistState, mistReducer, type MistPhase } from "@/lib/chapters";
+import { MistMask } from "@/lib/mist";
 import type { MediaManifest, SceneMedia } from "@/lib/media";
 import type { LookInput, Orientation } from "./Stage";
 
@@ -32,6 +34,14 @@ const announce: Record<ChapterState["phase"], (loc: string) => string> = {
   ready: () => "Ready. Hold the Begin flight button, or press Enter, to fly.",
   holding: () => "Holding. Keep holding to take off, release to cancel.",
   flying: () => "Flying through the clouds.",
+  arrived: (loc) => `Arrived: ${loc}.`,
+};
+
+const announceMist: Record<MistPhase, (loc: string) => string> = {
+  off: () => "",
+  entering: () => "Chapter II, The Jailoo. Mist is rolling in.",
+  misty: () => "Drag across the mist to clear it, or use the Clear the mist button.",
+  revealing: () => "The mist is clearing.",
   arrived: (loc) => `Arrived: ${loc}.`,
 };
 
@@ -62,7 +72,19 @@ export function Experience({ media }: { media: MediaManifest }) {
   const prevPhase = useRef(s.phase);
   const posterTimers = useRef<number[]>([]);
 
-  const scene: SceneMedia = s.phase === "arrived" || cut ? media.scenes.valley : media.scenes.mountain;
+  // ---- Chapter II (The Jailoo): drag to clear the mist ---------------------
+  const [mist, mistDispatch] = useReducer(mistReducer, initialMistState);
+  const chapter = mist.phase === "off" ? 1 : 2;
+  const jailooMedia = media.scenes.jailoo;
+  const [jailooReady, setJailooReady] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
+  const mistTimers = useRef<number[]>([]);
+  const lastSample = useRef(0);
+  const inPasture = chapter === 2 && mist.phase !== "entering";
+
+  const scene: SceneMedia =
+    inPasture && jailooMedia ? jailooMedia : s.phase === "arrived" || cut ? media.scenes.valley : media.scenes.mountain;
+  const storyOpen = chapter === 2 ? mist.storyOpen : s.storyOpen;
 
   // ---- environment detection -------------------------------------------------
   useEffect(() => {
@@ -86,6 +108,18 @@ export function Experience({ media }: { media: MediaManifest }) {
     window.addEventListener("resize", onOrient);
     return () => window.removeEventListener("resize", onOrient);
   }, []);
+
+  useEffect(() => {
+    const m = new MistMask();
+    director.mist = m;
+    const fit = () => m.resize(window.innerWidth / window.innerHeight);
+    fit();
+    window.addEventListener("resize", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      director.mist = null;
+    };
+  }, [director]);
 
   // Pause rendering and cancel holds when hidden or scrolled away.
   useEffect(() => {
@@ -194,14 +228,70 @@ export function Experience({ media }: { media: MediaManifest }) {
     }
   }, [s.phase, s.renderer, director, reducedMotion]);
 
+  // ---- Chapter II side effects (one place drives the Director for the mist) --
+  useEffect(() => {
+    mistTimers.current.forEach(clearTimeout);
+    mistTimers.current = [];
+    const later = (fn: () => void, ms: number) => mistTimers.current.push(window.setTimeout(fn, ms));
+    const webgl = s.renderer === "webgl";
+    if (mist.phase !== "off") wind.current?.setScene(mist.phase === "entering" || mist.phase === "misty" ? "mist" : "pasture");
+
+    switch (mist.phase) {
+      case "entering":
+        if (reducedMotion) {
+          director.pastureNow();
+          mistDispatch({ type: "CLEAR" });
+        } else if (webgl) {
+          if (!jailooReady) break; // waits for Chapter II's textures (effect re-runs when ready)
+          if (director.pose.scene !== 1) director.arrive();
+          director.enterMist({ onEnd: () => mistDispatch({ type: "ENTERED" }) });
+          later(() => mistDispatch({ type: "ENTERED" }), TIMING.mistEnterS * 1000 + 3000); // watchdog
+        } else {
+          setVeil(true);
+          later(() => mistDispatch({ type: "ENTERED" }), TIMING.posterFadeMs);
+        }
+        break;
+      case "revealing":
+        if (reducedMotion) {
+          director.pastureNow();
+          mistDispatch({ type: "REVEALED" });
+        } else if (webgl) {
+          director.revealPasture(() => mistDispatch({ type: "REVEALED" }));
+          later(() => mistDispatch({ type: "REVEALED" }), TIMING.mistRevealS * 1000 + 3000); // watchdog
+        } else {
+          setVeil(false);
+          later(() => mistDispatch({ type: "REVEALED" }), TIMING.posterFadeMs);
+        }
+        break;
+      case "arrived":
+        setVeil(false);
+        break;
+    }
+  }, [mist.phase, s.renderer, reducedMotion, jailooReady, director]);
+  useEffect(() => () => mistTimers.current.forEach(clearTimeout), []);
+
+  const goChapter = (id: number) => {
+    setNavOpen(false);
+    if (id === chapter) return;
+    if (id === 2 && jailooMedia) {
+      if (s.phase !== "arrived") dispatch({ type: "SKIP" });
+      mistDispatch({ type: "ENTER" });
+    } else if (id === 1) {
+      mistDispatch({ type: "LEAVE" });
+      dispatch({ type: "REPLAY" });
+    }
+  };
+
   // Story panel focus management + Escape.
   useEffect(() => {
-    if (s.storyOpen) storyRef.current?.focus();
+    if (storyOpen) storyRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && s.storyOpen) {
+      if (e.key === "Escape" && storyOpen) {
         dispatch({ type: "CLOSE_STORY" });
+        mistDispatch({ type: "CLOSE_STORY" });
         storyBtnRef.current?.focus();
       }
+      if (e.key === "Escape" && navOpen) setNavOpen(false);
       // Enter on the bare page begins the flight, as the hint promises.
       if (e.key === "Enter" && !e.repeat && !gateOpen && document.activeElement === document.body) {
         dispatch({ type: "ACTIVATE" });
@@ -209,18 +299,19 @@ export function Experience({ media }: { media: MediaManifest }) {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [s.storyOpen, gateOpen]);
+  }, [storyOpen, gateOpen, navOpen]);
 
   // Test/diagnostic hook (no tracking; in-memory only).
   useEffect(() => {
     const w = window as unknown as { __vianomad?: Record<string, unknown> };
-    w.__vianomad = { ...(w.__vianomad ?? {}), state: s };
-  }, [s]);
+    w.__vianomad = { ...(w.__vianomad ?? {}), state: s, mist };
+  }, [s, mist]);
 
   // ---- callbacks ------------------------------------------------------------
   const onReady = useCallback(() => dispatch({ type: "ASSET_READY" }), []);
   const onFail = useCallback(() => dispatch({ type: "ASSET_FAILED" }), []);
   const onContextLost = useCallback(() => dispatch({ type: "CONTEXT_LOST" }), []);
+  const onJailooReady = useCallback(() => setJailooReady(true), []);
 
   const enter = async (withSound: boolean) => {
     try {
@@ -264,13 +355,27 @@ export function Experience({ media }: { media: MediaManifest }) {
 
   // Drag to look around (bounded; springs back on release).
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  const painting = mist.phase === "misty" && s.renderer === "webgl";
+  const paint = (e: RPointerEvent) => {
+    const r = rootRef.current?.getBoundingClientRect();
+    const m = director.mist;
+    if (!r || !m) return;
+    m.stroke((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    const now = performance.now();
+    if (now - lastSample.current > 120) {
+      lastSample.current = now;
+      mistDispatch({ type: "PROGRESS", cleared: m.cleared() });
+    }
+  };
   const onStageDown = (e: RPointerEvent) => {
     if (s.renderer !== "webgl" || (e.target as HTMLElement).closest("a,button,input,[data-no-drag]")) return;
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    if (painting) paint(e);
   };
   const onStageMove = (e: RPointerEvent) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
+    if (painting) return paint(e);
     const w = window.innerWidth;
     const h = window.innerHeight;
     look.current.x = Math.max(-1, Math.min(1, -(e.clientX - d.x) / (w * 0.3)));
@@ -279,6 +384,10 @@ export function Experience({ media }: { media: MediaManifest }) {
   const onStageUp = (e: RPointerEvent) => {
     if (drag.current?.id !== e.pointerId) return;
     drag.current = null;
+    if (painting && director.mist) {
+      director.mist.endStroke();
+      mistDispatch({ type: "PROGRESS", cleared: director.mist.cleared() });
+    }
     look.current.x = 0;
     look.current.y = 0;
   };
@@ -292,10 +401,13 @@ export function Experience({ media }: { media: MediaManifest }) {
     <section
       ref={rootRef}
       id="experience"
-      aria-label="Chapter I — Awakening"
+      aria-label={chapter === 1 ? "Chapter I — Awakening" : "Chapter II — The Jailoo"}
       data-phase={phase}
       data-renderer={s.renderer}
       data-fallback={s.fallbackReason ?? ""}
+      data-chapter={chapter}
+      data-mist={mist.phase}
+      style={painting ? { touchAction: "none", userSelect: "none", WebkitUserSelect: "none" } : undefined}
       className="vn-stage relative isolate h-[100svh] min-h-[20rem] w-full overflow-hidden bg-forest text-felt"
       onPointerDown={onStageDown}
       onPointerMove={onStageMove}
@@ -309,8 +421,9 @@ export function Experience({ media }: { media: MediaManifest }) {
         <Poster media={media.scenes.mountain} visible={!(phase === "arrived" || cut)} priority />
         {/* Next shot's poster is fetched only once the journey starts (press, activate or skip). */}
         {(phase === "holding" || phase === "flying" || phase === "arrived") && (
-          <Poster media={media.scenes.valley} visible={phase === "arrived" || cut} />
+          <Poster media={media.scenes.valley} visible={(phase === "arrived" || cut) && !inPasture} />
         )}
+        {jailooMedia && (chapter === 2 || phase === "arrived") && <Poster media={jailooMedia} visible={inPasture} />}
         <div className={`vn-veil ${veil ? "vn-veil--on" : ""}`} aria-hidden />
       </div>
 
@@ -325,6 +438,8 @@ export function Experience({ media }: { media: MediaManifest }) {
             onReady={onReady}
             onFail={onFail}
             onContextLost={onContextLost}
+            wantJailoo={Boolean(jailooMedia) && (phase === "flying" || phase === "arrived" || chapter === 2)}
+            onJailooReady={onJailooReady}
           />
         </div>
       )}
@@ -395,21 +510,26 @@ export function Experience({ media }: { media: MediaManifest }) {
             </p>
           </div>
 
-          <div className={`vn-fade max-w-xl ${phase === "arrived" ? "" : "vn-fade--out"} ${s.storyOpen ? "max-md:opacity-0" : ""}`} aria-hidden={phase !== "arrived"}>
-            {phase === "arrived" && (
+          <div className={`vn-fade max-w-xl ${phase === "arrived" && chapter === 1 ? "" : "vn-fade--out"} ${s.storyOpen ? "max-md:opacity-0" : ""}`} aria-hidden={phase !== "arrived" || chapter !== 1}>
+            {phase === "arrived" && chapter === 1 && (
               <>
                 <p className="vn-eyebrow mb-3 text-gold-light">Arrival</p>
                 <h2 className="font-display text-[clamp(2.25rem,9vw,3.25rem)] leading-[1.04] tracking-[-0.01em] md:text-[clamp(3rem,5vw,4.5rem)]">
                   {media.scenes.valley.location}
                 </h2>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
+                  {jailooMedia && (
+                    <button type="button" onClick={() => goChapter(2)} className="vn-focus vn-btn vn-btn--primary">
+                      Continue to Chapter II <span aria-hidden>→</span>
+                    </button>
+                  )}
                   <button
                     ref={storyBtnRef}
                     type="button"
                     onClick={() => dispatch({ type: "OPEN_STORY" })}
                     aria-expanded={s.storyOpen}
                     aria-controls="vn-story"
-                    className="vn-focus vn-btn vn-btn--primary"
+                    className={`vn-focus vn-btn ${jailooMedia ? "vn-btn--ghost" : "vn-btn--primary"}`}
                   >
                     Story &amp; credits
                   </button>
@@ -423,13 +543,60 @@ export function Experience({ media }: { media: MediaManifest }) {
               </>
             )}
           </div>
+
+          {/* Chapter II — while misty: what to do. */}
+          <div className={`vn-fade max-w-xl ${mist.phase === "entering" || mist.phase === "misty" ? "" : "vn-fade--out"}`} aria-hidden={!(mist.phase === "entering" || mist.phase === "misty")}>
+            {(mist.phase === "entering" || mist.phase === "misty") && (
+              <>
+                <p className="vn-eyebrow mb-3 text-gold-light">Chapter II — The Jailoo</p>
+                <h2 className="font-display text-[clamp(2.25rem,9vw,3.25rem)] leading-[1.04] tracking-[-0.01em] md:text-[clamp(3rem,5vw,4.5rem)]">
+                  Into the mist.
+                </h2>
+                <p className="mt-4 max-w-[19rem] text-[0.95rem] leading-relaxed text-felt/85 md:max-w-md md:text-base">
+                  A jailoo is a high summer pasture.{" "}
+                  <span className="vn-hint-fine">{s.renderer === "webgl" ? "Drag across the mist to clear the way." : "Clear the mist to continue."}</span>
+                  <span className="vn-hint-coarse">{s.renderer === "webgl" ? "Swipe across the mist to clear the way." : "Clear the mist to continue."}</span>
+                </p>
+              </>
+            )}
+          </div>
+
+          {/* Chapter II — arrival. */}
+          <div className={`vn-fade max-w-xl ${mist.phase === "arrived" ? "" : "vn-fade--out"} ${mist.storyOpen ? "max-md:opacity-0" : ""}`} aria-hidden={mist.phase !== "arrived"}>
+            {mist.phase === "arrived" && jailooMedia && (
+              <>
+                <p className="vn-eyebrow mb-3 text-gold-light">Chapter II — The Jailoo</p>
+                <h2 className="font-display text-[clamp(2.25rem,9vw,3.25rem)] leading-[1.04] tracking-[-0.01em] md:text-[clamp(3rem,5vw,4.5rem)]">
+                  {jailooMedia.location}
+                </h2>
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <Link href="/tours" className="vn-focus vn-btn vn-btn--primary">
+                    Explore tours
+                  </Link>
+                  <button
+                    ref={storyBtnRef}
+                    type="button"
+                    onClick={() => mistDispatch({ type: "OPEN_STORY" })}
+                    aria-expanded={mist.storyOpen}
+                    aria-controls="vn-story"
+                    className="vn-focus vn-btn vn-btn--ghost"
+                  >
+                    Story &amp; credits
+                  </button>
+                  <button type="button" onClick={() => goChapter(1)} className="vn-focus vn-btn vn-btn--ghost">
+                    <ReplayIcon /> Chapter I
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
         {/* Bottom bar: ticks · hold control · skip / chapter (thumb zone on phones). */}
         <div inert={hydrated && gateOpen} className={`${gateOpen ? "vn-gated" : ""} ${revealed ? "vn-reveal vn-reveal--late" : ""} relative flex items-end justify-between gap-3 pb-1`}>
-          <ChapterTicks />
+          <ChapterNav current={chapter} open={navOpen} setOpen={setNavOpen} go={goChapter} hasChapter2={Boolean(jailooMedia)} />
 
-          <div className={`absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center ${phase === "arrived" ? "pointer-events-none opacity-0" : ""} transition-opacity duration-500`}>
+          <div className={`absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center ${phase === "arrived" || chapter === 2 ? "pointer-events-none opacity-0" : ""} transition-opacity duration-500`} aria-hidden={chapter === 2 || undefined}>
             <div className={`transition-opacity duration-500 ${phase === "flying" ? "pointer-events-none opacity-0" : ""}`}>
               <button
                 type="button"
@@ -482,8 +649,41 @@ export function Experience({ media }: { media: MediaManifest }) {
             </div>
           </div>
 
+          {(mist.phase === "misty" || mist.phase === "entering") && (
+            <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center">
+              <button
+                type="button"
+                className="vn-hold vn-focus"
+                aria-label="Clear the mist"
+                aria-describedby="vn-mist-hint"
+                onClick={() => mistDispatch({ type: "CLEAR" })}
+                data-no-drag
+              >
+                <svg aria-hidden viewBox="0 0 96 96" className="absolute inset-0 h-full w-full -rotate-90">
+                  <circle cx="48" cy="48" r={RING_R} fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r={RING_R}
+                    fill="none"
+                    stroke="var(--color-gold-light)"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeDasharray={RING_C}
+                    strokeDashoffset={RING_C * (1 - Math.min(1, mist.cleared / MIST_CLEAR_THRESHOLD))}
+                    style={{ transition: "stroke-dashoffset 200ms linear" }}
+                  />
+                </svg>
+                <span className="relative text-[0.72rem] font-medium tracking-[0.1em]">Clear the mist</span>
+              </button>
+              <p id="vn-mist-hint" className="mt-2 text-center text-[0.7rem] tracking-wide text-felt/70">
+                {s.renderer === "webgl" ? "or drag across it" : "tap to continue"}
+              </p>
+            </div>
+          )}
+
           <div className="flex flex-col items-end gap-2">
-            {phase !== "arrived" && (
+            {phase !== "arrived" && chapter === 1 && (
               <button type="button" onClick={() => dispatch({ type: "SKIP" })} className="vn-focus vn-ghost min-h-11 rounded-sm px-2 text-xs tracking-[0.12em]">
                 Skip
               </button>
@@ -520,16 +720,17 @@ export function Experience({ media }: { media: MediaManifest }) {
         role="region"
         aria-label="Story and credits"
         tabIndex={-1}
-        hidden={!s.storyOpen}
+        hidden={!storyOpen}
         className="vn-story vn-focus z-20"
         data-no-drag
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 className="font-display text-2xl leading-tight">{media.scenes.valley.location}</h2>
+          <h2 className="font-display text-2xl leading-tight">{chapter === 2 && jailooMedia ? jailooMedia.location : media.scenes.valley.location}</h2>
           <button
             type="button"
             onClick={() => {
               dispatch({ type: "CLOSE_STORY" });
+              mistDispatch({ type: "CLOSE_STORY" });
               storyBtnRef.current?.focus();
             }}
             className="vn-focus vn-ghost -mr-2 -mt-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full"
@@ -542,9 +743,9 @@ export function Experience({ media }: { media: MediaManifest }) {
           Destination story copy is pending verified content. Location is given as stated on each photograph&rsquo;s source page.
         </p>
         <dl className="mt-5 space-y-4 text-sm">
-          {[media.scenes.mountain, media.scenes.valley].map((m, i) => (
+          {[media.scenes.mountain, media.scenes.valley, ...(jailooMedia ? [jailooMedia] : [])].map((m, i) => (
             <div key={m.id}>
-              <dt className="vn-eyebrow text-gold-light">{i === 0 ? "Opening shot" : "Arrival shot"}</dt>
+              <dt className="vn-eyebrow text-gold-light">{["Chapter I · opening", "Chapter I · arrival", "Chapter II · the jailoo"][i]}</dt>
               <dd className="mt-1 leading-relaxed">
                 {m.location}
                 <br />
@@ -569,14 +770,14 @@ export function Experience({ media }: { media: MediaManifest }) {
             <dt className="vn-eyebrow text-gold-light">Effects</dt>
             <dd className="mt-1 leading-relaxed text-felt/75">
               Depth is estimated by a machine-learning model ({media.scenes.mountain.depthModel}); clouds are procedural; the music layers and
-              interface sounds are synthesized placeholders (no licensed recordings yet); the eagle model is a local prototype asset. The cut between shots is artistic — the two places are not a continuous flight.
+              interface sounds are synthesized placeholders (no licensed recordings yet); the eagle model is a local prototype asset. The cuts between shots are artistic — the places are not a continuous journey. The mist in Chapter II is procedural, not part of the photograph.
             </dd>
           </div>
         </dl>
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {announce[phase](media.scenes.valley.location)}
+        {chapter === 2 ? announceMist[mist.phase](jailooMedia?.location ?? "") : announce[phase](media.scenes.valley.location)}
       </p>
     </section>
   );
@@ -618,17 +819,63 @@ function Credit({ scene, compact }: { scene: SceneMedia; compact?: boolean }) {
   );
 }
 
-function ChapterTicks() {
+/**
+ * Chapter menu (principle from the reference: chapter pictograms). A single
+ * 44px trigger showing "0N / 05" opens a list; unbuilt chapters are disabled.
+ */
+function ChapterNav(p: { current: number; open: boolean; setOpen: (o: boolean) => void; go: (id: number) => void; hasChapter2: boolean }) {
   return (
-    <div className="flex min-w-16 flex-col gap-1.5 pb-3" aria-label="Chapter 1 of 5" role="img">
-      <span className="text-xs tracking-[0.18em] text-felt/90">01 / 05</span>
-      <span aria-hidden className="flex items-center gap-1">
-        <span className="h-[1.5px] w-4 bg-gold-light" />
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="h-px w-2 bg-felt/35" />
-        ))}
-      </span>
+    <div className="relative pb-1" data-no-drag>
+      <button
+        type="button"
+        onClick={() => p.setOpen(!p.open)}
+        aria-expanded={p.open}
+        aria-controls="vn-chapters"
+        aria-label={`Chapters: chapter ${p.current} of 5`}
+        className="vn-focus flex min-h-11 min-w-16 flex-col justify-center gap-1.5 rounded-sm pr-2 text-left"
+      >
+        <span className="text-xs tracking-[0.18em] text-felt/90">0{p.current} / 05</span>
+        <span aria-hidden className="flex items-center gap-1">
+          {CHAPTERS.map((c) => (
+            <span key={c.id} className={c.id === p.current ? "h-[1.5px] w-4 bg-gold-light" : "h-px w-2 bg-felt/35"} />
+          ))}
+        </span>
+      </button>
+      {p.open && (
+        <ul id="vn-chapters" className="vn-chapters">
+          {CHAPTERS.map((c) => {
+            const available = c.built && (c.id !== 2 || p.hasChapter2);
+            return (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  disabled={!available}
+                  aria-current={c.id === p.current ? "step" : undefined}
+                  onClick={() => p.go(c.id)}
+                  className="vn-focus vn-chapters__item"
+                >
+                  <ChapterIcon id={c.id} />
+                  <span className="vn-chapters__num">{c.numeral}</span>
+                  <span>{c.title ?? "Coming soon"}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
+  );
+}
+
+function ChapterIcon({ id }: { id: number }) {
+  const paths: Record<number, string> = {
+    1: "M3 17 9 8l4 5 3-4 5 8", // ridge
+    2: "M5 17v-5a7 4 0 0 1 14 0v5M3 17h18M12 8V6", // yurt
+  };
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+      {paths[id] ? <path d={paths[id]} /> : <circle cx="12" cy="12" r="2.5" strokeDasharray="2 2" />}
+    </svg>
   );
 }
 

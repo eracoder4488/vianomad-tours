@@ -10,7 +10,7 @@
  * AudioContext is suspended when the page is hidden.
  */
 
-export type SoundScene = "opening" | "flight" | "arrival";
+export type SoundScene = "opening" | "flight" | "arrival" | "mist" | "pasture";
 type LayerId = "wind" | "drone" | "komuz";
 
 interface LayerSpec {
@@ -26,6 +26,8 @@ const MIX: Record<SoundScene, Record<LayerId, number>> = {
   opening: { wind: 0.45, drone: 0.32, komuz: 0 },
   flight: { wind: 0.85, drone: 0.14, komuz: 0 },
   arrival: { wind: 0.28, drone: 0.3, komuz: 0.5 },
+  mist: { wind: 0.62, drone: 0.28, komuz: 0 },
+  pasture: { wind: 0.2, drone: 0.24, komuz: 0.6 },
 };
 
 const MASTER = 0.55;

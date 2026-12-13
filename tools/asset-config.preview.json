@@ -5,13 +5,46 @@
       "provenanceId": "preview-hero",
       "location": "Kyrgyzstan (exact location unconfirmed)",
       "alt": "A snow-covered peak under storm clouds rises above a green meadow where horses graze among spruce trees.",
-      "focal": { "landscape": [0.5, 0.68], "portrait": [0.55, 0.55] }
+      "focal": {
+        "landscape": [
+          0.5,
+          0.68
+        ],
+        "portrait": [
+          0.55,
+          0.55
+        ]
+      }
     },
     "valley": {
       "provenanceId": "preview-arrival",
       "location": "Kyrgyzstan (exact location unconfirmed)",
       "alt": "A sunlit alpine valley with yurts, tents and a river below spruce forest and a snowy peak.",
-      "focal": { "landscape": [0.55, 0.55], "portrait": [0.62, 0.5] }
+      "focal": {
+        "landscape": [
+          0.55,
+          0.55
+        ],
+        "portrait": [
+          0.62,
+          0.5
+        ]
+      }
+    },
+    "jailoo": {
+      "provenanceId": "jailoo",
+      "location": "Yurt camp near Song-Kul lake",
+      "alt": "White yurts and grazing horses on a green summer pasture below a rounded mountain, under a cloudy sky.",
+      "focal": {
+        "landscape": [
+          0.6,
+          0.62
+        ],
+        "portrait": [
+          0.62,
+          0.6
+        ]
+      }
     }
   }
 }
