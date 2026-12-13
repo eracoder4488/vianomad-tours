@@ -6,23 +6,14 @@
  * every card names its source. Tours and prices are EXAMPLES (lib/tours.ts).
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { TourCard, WhatsAppButton } from "@/components/tours";
 import { PHOTOS, toursFor, type Love } from "@/lib/tours";
 
 /* ---------------- building blocks ---------------- */
-export function Block({ at, children, full, side = "left", id }: { at: number; children: React.ReactNode; full?: boolean; side?: "left" | "right" | "center"; id?: string }) {
-  const pos = side === "right" ? "md:ml-auto md:mr-24" : side === "center" ? "mx-auto" : "";
-  return (
-    <section id={id} className={`absolute inset-x-0 z-20 px-5 md:px-10 ${full ? "h-[100svh]" : ""}`} style={{ top: `${at * 100}svh` }}>
-      <div className={`h-full ${full ? "" : "max-w-xl"} ${pos} ${side === "center" ? "max-w-3xl" : ""}`}>{children}</div>
-    </section>
-  );
-}
-
 export function Title({ k, t, l }: { k: string; t: string; l: string }) {
   return (
-    <div className="pt-[30svh]">
+    <div className="pt-[16svh] md:pt-[30svh]">
       <p className="vn-eyebrow text-gold-light drop-shadow">{k}</p>
       <h2 className="mt-3 font-display text-[clamp(2.75rem,9vw,5.5rem)] leading-[0.98] [text-shadow:0_2px_30px_rgba(0,0,0,.55)]">{t}</h2>
       <p className="mt-4 max-w-md rounded-sm bg-[#0e1c16]/55 p-3 text-[1.0625rem] leading-relaxed backdrop-blur-sm">{l}</p>
@@ -30,16 +21,18 @@ export function Title({ k, t, l }: { k: string; t: string; l: string }) {
   );
 }
 
-function Card({ children, label }: { children: React.ReactNode; label: string }) {
+function Card({ children, label, cardRef }: { children: React.ReactNode; label: string; cardRef?: RefObject<HTMLDivElement | null> }) {
   return (
-    <div className="mt-[20svh] rounded-lg border border-felt/15 bg-[#0e1c16]/88 p-6 shadow-2xl backdrop-blur md:p-7">
+    <div ref={cardRef} className="mt-[9svh] rounded-lg border border-felt/15 bg-[#0e1c16]/88 p-5 shadow-2xl backdrop-blur md:mt-[20svh] md:p-7">
       <p className="vn-eyebrow text-gold-light">{label}</p>
       {children}
     </div>
   );
 }
 
-export function AltitudeGauge({ p }: { p: number }) {
+export function AltitudeGauge() {
+  const [ref, seen] = useSeen();
+  const p = useReveal(seen, 1400);
   const marks = [
     { m: 3514, name: "Kel-Suu lake" },
     { m: 3016, name: "Song-Kul lake" },
@@ -47,7 +40,7 @@ export function AltitudeGauge({ p }: { p: number }) {
   const H = 220;
   const toY = (m: number) => H - (m / 4000) * H;
   return (
-    <Card label="Field note · altitude">
+    <Card cardRef={ref} label="Field note · altitude">
       <div className="mt-4 flex gap-6">
         <svg width="64" height={H + 10} viewBox={`0 -5 64 ${H + 10}`} aria-hidden>
           <rect x="26" y="0" width="12" height={H} rx="6" fill="rgba(235,229,217,.12)" />
@@ -69,7 +62,7 @@ export function AltitudeGauge({ p }: { p: number }) {
         <div className="flex-1">
           {marks.map((x) => (
             <p key={x.m} className="mb-3">
-              <span className="font-display text-4xl leading-none">{x.m.toLocaleString()}</span>
+              <span className="font-display text-4xl leading-none">{x.m.toLocaleString("en-US")}</span>
               <span className="ml-1 text-felt/70">m</span>
               <span className="block text-sm text-felt/75">{x.name}</span>
             </p>
@@ -82,7 +75,9 @@ export function AltitudeGauge({ p }: { p: number }) {
   );
 }
 
-export function SeasonRing({ p }: { p: number }) {
+export function SeasonRing() {
+  const [ref, seen] = useSeen();
+  const p = useReveal(seen, 1600);
   const M = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
   const best = [5, 6, 7, 8];
   const ski = [11, 0, 1, 2];
@@ -96,7 +91,7 @@ export function SeasonRing({ p }: { p: number }) {
   };
   const lit = Math.round(p * 12);
   return (
-    <Card label="Field note · when to go">
+    <Card cardRef={ref} label="Field note · when to go">
       <div className="mt-4 flex flex-col items-center gap-6 sm:flex-row">
         <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden className="shrink-0">
           {M.map((m, i) => (
@@ -138,19 +133,34 @@ function useReveal(trigger: boolean, ms = 1200) {
   return v;
 }
 
-export function LakeFacts({ p: scrolled }: { p: number }) {
-  const p = useReveal(scrolled > 0.05);
+/** True once the element has been at least `ratio` visible. */
+function useSeen(ratio = 0.35): [RefObject<HTMLDivElement | null>, boolean] {
+  const ref = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setSeen(true), { threshold: ratio });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ratio, seen]);
+  return [ref, seen];
+}
+
+export function LakeFacts() {
+  const [ref, seen] = useSeen();
+  const p = useReveal(seen);
   const facts = [
-    { v: Math.round(3514 * p).toLocaleString(), u: "m", l: "altitude" },
+    { v: Math.round(3514 * p).toLocaleString("en-US"), u: "m", l: "altitude" },
     { v: (5 * p).toFixed(0), u: "km", l: "long" },
     { v: "↓", u: "", l: "its outflow starts underground, below the lake" },
   ];
   return (
-    <Card label="Field note · Kel-Suu">
-      <div className="mt-4 grid grid-cols-3 gap-4">
-        {facts.map((f) => (
-          <div key={f.l}>
-            <p className="font-display text-4xl leading-none md:text-5xl">
+    <Card cardRef={ref} label="Field note · Kel-Suu">
+      <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
+        {facts.map((f, i) => (
+          <div key={f.l} className={i === 2 ? "max-sm:col-span-2" : ""}>
+            <p className="font-display text-[clamp(2rem,10vw,3rem)] leading-none">
               {f.v}
               <span className="ml-1 text-lg text-felt/70">{f.u}</span>
             </p>
@@ -167,7 +177,7 @@ export function LakeFacts({ p: scrolled }: { p: number }) {
 export function Etiquette() {
   return (
     <Card label="Field note · before you arrive">
-      <p className="mt-4 font-display text-5xl leading-none">Кош келиңиз</p>
+      <p className="mt-4 font-display text-[clamp(2.25rem,11vw,3rem)] leading-none">Кош келиңиз</p>
       <p className="mt-1 text-felt/75">“Welcome” in Kyrgyz <span className="text-xs text-gold-light">(spelling to confirm)</span></p>
       <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-felt/10 pt-4 text-[0.95rem]">
         <div><dt className="text-xs text-felt/55">Languages</dt><dd>Kyrgyz and Russian</dd></div>
@@ -182,7 +192,7 @@ export function Etiquette() {
 
 export function BoardingPass() {
   return (
-    <div className="mt-[18svh] overflow-hidden rounded-xl bg-felt text-forest shadow-2xl">
+    <div className="mt-[9svh] overflow-hidden rounded-xl bg-felt text-forest shadow-2xl md:mt-[18svh]">
       <div className="flex items-center justify-between bg-forest px-6 py-3 text-felt">
         <span className="vn-eyebrow text-gold-light">Boarding pass</span>
         <span className="text-xs">viaNomad.Tours</span>
@@ -223,13 +233,13 @@ export function BoardingPass() {
 export function ToursRow({ love, label }: { love: Love; label: string }) {
   const tours = toursFor(love);
   return (
-    <div className="mt-[22svh] md:max-w-none">
+    <div className="mt-[10svh] md:mt-[22svh] md:max-w-none">
       <div className="flex items-end justify-between">
         <h3 className="font-display text-3xl [text-shadow:0_2px_20px_rgba(0,0,0,.6)]">{label}</h3>
       </div>
-      <div className="-mx-5 mt-4 flex snap-x gap-3 overflow-x-auto px-5 pb-2 md:mx-0 md:w-[min(64rem,85vw)] md:px-0">
+      <div className="-mx-5 mt-4 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:w-[min(64rem,85vw)] md:scroll-px-0 md:px-0">
         {tours.map((t) => (
-          <div key={t.slug} className="w-[74vw] shrink-0 snap-start md:w-80">
+          <div key={t.slug} className="w-[78%] max-w-80 shrink-0 snap-start md:w-80">
             <TourCard t={t} compact />
           </div>
         ))}
@@ -246,7 +256,7 @@ export function Choose() {
     { k: "culture", label: "Culture", img: PHOTOS.tunduk.src },
   ];
   return (
-    <div className="pt-[12svh] text-center">
+    <div className="pt-[8svh] text-center md:pt-[12svh]">
       <h2 className="font-display text-[clamp(2.5rem,8vw,4.5rem)] leading-[1]">Where would you go?</h2>
       <div className="mx-auto mt-8 grid max-w-xl grid-cols-3 gap-3">
         {picks.map((p) => (

@@ -210,3 +210,44 @@ html[data-entered] .vn-gated { opacity: 1; }
 @keyframes jr-twinkle { from { opacity: .55 } to { opacity: .95 } }
 .jr-sheet { animation: vn-rise 400ms cubic-bezier(.2,.8,.2,1) both; }
 @media (prefers-reduced-motion: reduce) { .jr-night::before, .jr-sheet { animation: none } }
+
+/* ---- Tours: "felt & thread" (photo frames, felt patches, stitched route thread) ---- */
+:root { --tv-ink: #ebe5d9; --tv-ground: #0e1c16; --tv-card: #17291f; --tv-thread: #d9b27c; --tv-red: #a8463a; --tv-lake: #6c929d; }
+.tv {
+  background: var(--tv-ground); color: var(--tv-ink);
+  background-image: radial-gradient(rgb(235 229 217 / 0.03) 1px, transparent 1px); background-size: 5px 5px; }
+.tv-focus:focus-visible { outline: 2px solid var(--tv-thread); outline-offset: 3px; }
+/* Photo frame: softly rounded rectangle with a stitched inner edge */
+.tv-frame { border-radius: 14px; overflow: hidden; position: relative; isolation: isolate; background: #1d3328; }
+.tv-frame::after { content: ""; position: absolute; inset: 6px; border-radius: 9px; border: 1.25px dashed rgb(235 229 217 / 0.55); pointer-events: none; }
+.tv-frame img { transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
+.tv-card:hover .tv-frame img, .tv-card:focus-visible .tv-frame img { transform: scale(1.04); }
+/* Felt patch badge */
+.tv-patch { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .28rem .65rem; font-size: .72rem; font-weight: 600; line-height: 1.2;
+  background: var(--tv-red); color: #f4efe6; box-shadow: inset 0 0 0 2.5px var(--tv-red), inset 0 0 0 3.75px rgb(244 239 230 / .65); }
+.tv-patch--felt { background: #ebe5d9; color: #162820; box-shadow: inset 0 0 0 2.5px #ebe5d9, inset 0 0 0 3.75px rgb(22 40 32 / .4); }
+.tv-patch--dark { background: rgb(14 28 22 / .82); color: #ebe5d9; box-shadow: inset 0 0 0 2.5px rgb(14 28 22 / .82), inset 0 0 0 3.75px rgb(235 229 217 / .45); backdrop-filter: blur(4px); }
+.tv-patch--lake { background: var(--tv-lake); color: #0e1c16; box-shadow: inset 0 0 0 2.5px var(--tv-lake), inset 0 0 0 3.75px rgb(14 28 22 / .45); }
+/* Stitched thread */
+.tv-thread { background-image: linear-gradient(90deg, var(--tv-thread) 55%, transparent 0); background-size: 8px 1.5px; background-repeat: repeat-x; background-position: left center; height: 1.5px; }
+.tv-thread-v { background-image: linear-gradient(180deg, var(--tv-thread) 55%, transparent 0); background-size: 1.5px 8px; background-repeat: repeat-y; width: 1.5px; }
+.tv-knot { width: 9px; height: 9px; border-radius: 50%; background: var(--tv-ground); box-shadow: 0 0 0 2px var(--tv-thread); flex: none; }
+.tv-knot--on { background: var(--tv-thread); }
+/* Chips */
+.tv-chip { min-height: 2.5rem; border-radius: 999px; padding: 0 .95rem; font-size: .85rem; border: 1px solid rgb(235 229 217 / .25); color: var(--tv-ink); transition: background-color 160ms, color 160ms, border-color 160ms; white-space: nowrap; }
+.tv-chip:hover { border-color: rgb(235 229 217 / .6); }
+.tv-chip[aria-pressed="true"] { background: var(--tv-ink); color: #162820; border-color: var(--tv-ink); }
+.tv-month { display: grid; place-items: center; min-height: 2.75rem; min-width: 3rem; border-radius: 10px; font-size: .8rem; border: 1px solid transparent; }
+.tv-month[data-best="true"] { background: rgb(217 178 124 / .14); color: #e8cfa6; }
+.tv-month[aria-pressed="true"] { background: var(--tv-ink); color: #162820; }
+.tv-month:hover:not([aria-pressed="true"]) { border-color: rgb(235 229 217 / .35); }
+.tv-panel { background: var(--tv-card); border-radius: 18px; border: 1px solid rgb(235 229 217 / .08); }
+.tv-stitch { position: relative; }
+.tv-stitch::before { content: ""; position: absolute; inset: 7px; border-radius: 12px; border: 1.25px dashed rgb(217 178 124 / .45); pointer-events: none; }
+.tv-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.4rem; border-radius: 999px; font-weight: 600; font-size: .95rem; }
+.tv-btn--felt { background: var(--tv-ink); color: #162820; }
+.tv-btn--felt:hover { background: #f4efe6; }
+.tv-btn--line { border: 1px solid rgb(235 229 217 / .35); }
+.tv-rise { animation: tv-rise 700ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes tv-rise { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .tv-rise, .tv-frame img { animation: none; transition: none; } }

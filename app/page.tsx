@@ -25,7 +25,9 @@ const j = journey.scenes as unknown as JourneyMedia & Record<string, SceneMedia>
 
 export default function Home() {
   const stage: SceneMedia[] = [m.scenes.mountain, m.scenes.jailoo, j["kelsuu-arch"], j.yurt, j.tunduk].filter(Boolean) as SceneMedia[];
-  const cards = Object.values(PHOTOS).filter((p) => !stage.some((s) => s.sourceUrl === p.source));
+  const key = (u: string) => decodeURIComponent(u).replaceAll(" ", "_");
+  const seen = new Set(stage.map((s) => key(s.sourceUrl)));
+  const cards = Object.values(PHOTOS).filter((p) => !seen.has(key(p.source)) && (seen.add(key(p.source)), true));
   return (
     <main className="bg-[#0e1c16]">
       <Journey media={m} journey={j} />
@@ -59,7 +61,7 @@ export default function Home() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-xs text-felt/60">Depth for the 3D effect is estimated by a model (Depth Anything V2 Small), not measured.</p>
+        <p className="mt-6 text-xs text-felt/60">Depth for the 3D effect is estimated by a model (Depth Anything V2 Small), not measured. Music and sound are synthesized in your browser as placeholders; no recorded or licensed music is used yet.</p>
       </section>
     </main>
   );

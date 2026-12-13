@@ -10,8 +10,19 @@
  * AudioContext is suspended when the page is hidden.
  */
 
-export type SoundScene = "opening" | "flight" | "arrival" | "mist" | "pasture";
-type LayerId = "wind" | "drone" | "komuz";
+export type SoundScene =
+  | "opening"
+  | "flight"
+  | "arrival"
+  | "mist"
+  | "pasture"
+  // Scroll journey chapters
+  | "mountains"
+  | "nature"
+  | "wonders"
+  | "culture"
+  | "night";
+type LayerId = "wind" | "drone" | "komuz" | "pad" | "bells";
 
 interface LayerSpec {
   id: LayerId;
@@ -19,18 +30,25 @@ interface LayerSpec {
   src?: string;
 }
 
-const LAYERS: LayerSpec[] = [{ id: "wind" }, { id: "drone" }, { id: "komuz" }];
+const LAYERS: LayerSpec[] = [{ id: "wind" }, { id: "drone" }, { id: "komuz" }, { id: "pad" }, { id: "bells" }];
 
 /** Relative layer levels per scene: each chapter beat adds or removes a stem. */
 const MIX: Record<SoundScene, Record<LayerId, number>> = {
-  opening: { wind: 0.45, drone: 0.32, komuz: 0 },
-  flight: { wind: 0.85, drone: 0.14, komuz: 0 },
-  arrival: { wind: 0.28, drone: 0.3, komuz: 0.5 },
-  mist: { wind: 0.62, drone: 0.28, komuz: 0 },
-  pasture: { wind: 0.2, drone: 0.24, komuz: 0.6 },
+  opening: { wind: 0.45, drone: 0.32, komuz: 0, pad: 0, bells: 0 },
+  flight: { wind: 0.85, drone: 0.14, komuz: 0, pad: 0, bells: 0 },
+  arrival: { wind: 0.28, drone: 0.3, komuz: 0.5, pad: 0, bells: 0 },
+  mist: { wind: 0.62, drone: 0.28, komuz: 0, pad: 0, bells: 0 },
+  pasture: { wind: 0.2, drone: 0.24, komuz: 0.6, pad: 0, bells: 0 },
+  // Journey: the music grows chapter by chapter and opens up under the night sky.
+  mountains: { wind: 0.32, drone: 0.26, komuz: 0, pad: 0.42, bells: 0 },
+  nature: { wind: 0.16, drone: 0.2, komuz: 0.55, pad: 0.38, bells: 0 },
+  wonders: { wind: 0.24, drone: 0.28, komuz: 0.32, pad: 0.46, bells: 0.16 },
+  culture: { wind: 0.08, drone: 0.2, komuz: 0.62, pad: 0.36, bells: 0 },
+  night: { wind: 0.06, drone: 0.24, komuz: 0.26, pad: 0.44, bells: 0.42 },
 };
 
 const MASTER = 0.55;
+const JOURNEY = new Set<SoundScene>(["mountains", "nature", "wonders", "culture", "night"]);
 
 export class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -84,7 +102,7 @@ export class SoundEngine {
   setScene(scene: SoundScene) {
     if (scene === this.scene) return;
     this.scene = scene;
-    if (scene !== "flight") this.intensity = 0;
+    if (scene !== "flight" && !JOURNEY.has(scene)) this.intensity = 0;
     this.applyMix(scene === "arrival" ? 2.5 : 1.2);
   }
 
@@ -165,12 +183,13 @@ export class SoundEngine {
     this.ctx = ctx;
     this.master = master;
 
+    const t0 = ctx.currentTime + 0.1; // shared start so loops stay in bar with each other
     for (const spec of LAYERS) {
       const g = ctx.createGain();
       g.gain.value = 0;
       g.connect(master);
       this.layer.set(spec.id, g);
-      const synth = () => SYNTH[spec.id](ctx, g);
+      const synth = () => SYNTH[spec.id](ctx, g, t0);
       if (spec.src) void loadLoop(ctx, spec.src, g).catch(synth);
       else synth();
     }
@@ -202,9 +221,45 @@ async function loadLoop(ctx: AudioContext, url: string, out: AudioNode) {
   src.start();
 }
 
+/**
+ * Render `loopS` seconds plus a `tailS` overhang off the main thread, then fold
+ * the overhang onto the start so the loop seam is seamless.
+ */
+async function renderLoop(
+  ctx: AudioContext,
+  loopS: number,
+  tailS: number,
+  build: (oc: OfflineAudioContext, dest: AudioNode) => void,
+): Promise<AudioBuffer> {
+  const sr = 24000;
+  const oc = new OfflineAudioContext(2, Math.ceil((loopS + tailS) * sr), sr);
+  build(oc, oc.destination);
+  const full = await oc.startRendering();
+  const n = Math.round(loopS * sr);
+  const out = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) {
+    const src = full.getChannelData(c);
+    const dst = out.getChannelData(c);
+    dst.set(src.subarray(0, n));
+    for (let i = n; i < src.length; i++) dst[i - n] += src[i];
+  }
+  return out;
+}
+
+/** Start a loop in bar with the other layers (all share start time `t0`). */
+function playLoop(ctx: AudioContext, buf: AudioBuffer, out: AudioNode, t0: number) {
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  src.connect(out);
+  const now = ctx.currentTime + 0.05;
+  const offset = Math.max(0, now - t0) % buf.duration;
+  src.start(now, offset);
+}
+
 // ---- placeholder synths ------------------------------------------------------
 
-const SYNTH: Record<LayerId, (ctx: AudioContext, out: AudioNode) => void> = {
+const SYNTH: Record<LayerId, (ctx: AudioContext, out: AudioNode, t0: number) => void> = {
   /** Filtered pink-ish noise with a slow moving band: mountain wind. */
   wind(ctx, out) {
     const len = ctx.sampleRate * 4;
@@ -271,7 +326,7 @@ const SYNTH: Record<LayerId, (ctx: AudioContext, out: AudioNode) => void> = {
    * Sparse plucked-string motif (Karplus–Strong), D minor pentatonic — a
    * placeholder for a licensed komuz recording, not an imitation of one.
    */
-  komuz(ctx, out) {
+  komuz(ctx, out, t0) {
     const sr = ctx.sampleRate;
     const loopS = 16;
     const buf = ctx.createBuffer(2, sr * loopS, sr);
@@ -321,6 +376,104 @@ const SYNTH: Record<LayerId, (ctx: AudioContext, out: AudioNode) => void> = {
     lp.connect(delay);
     delay.connect(fb).connect(delay);
     delay.connect(wet).connect(out);
-    src.start();
+    src.start(t0);
+  },
+
+  /**
+   * Warm chord pad: Dm – F – C – Dm, 8 s each (32 s loop, two komuz phrases).
+   * Rendered off the main thread (OfflineAudioContext); chords crossfade.
+   */
+  pad(ctx, out, t0) {
+    const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+    const chords = [
+      [50, 57, 62, 65], // D3 A3 D4 F4
+      [53, 57, 60, 65], // F3 A3 C4 F4
+      [48, 55, 60, 64], // C3 G3 C4 E4
+      [50, 57, 62, 69], // D3 A3 D4 A4
+    ];
+    const seg = 8;
+    const fade = 2.5;
+    void renderLoop(ctx, 32, fade, (oc, dest) => {
+      const lp = oc.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 1800;
+      lp.connect(dest);
+      chords.forEach((chord, ci) => {
+        const from = ci * seg; // the first chord's fade-in is covered by the folded tail
+        const to = from + seg + fade;
+        chord.forEach((m, vi) => {
+          const pan = oc.createStereoPanner();
+          pan.pan.value = (vi / (chord.length - 1)) * 1.2 - 0.6;
+          const g = oc.createGain();
+          g.gain.setValueAtTime(0, from);
+          g.gain.linearRampToValueAtTime(0.05, from + fade);
+          g.gain.setValueAtTime(0.05, to - fade);
+          g.gain.linearRampToValueAtTime(0, to);
+          g.connect(pan).connect(lp);
+          for (const [type, det, a] of [
+            ["sine", 0, 1],
+            ["sine", 6, 0.6],
+            ["triangle", -4, 0.35],
+          ] as const) {
+            const o = oc.createOscillator();
+            o.type = type;
+            o.frequency.value = hz(m);
+            o.detune.value = det;
+            const og = oc.createGain();
+            og.gain.value = a;
+            o.connect(og).connect(g);
+            o.start(from);
+            o.stop(to);
+          }
+        });
+      });
+    })
+      .then((buf) => playLoop(ctx, buf, out, t0))
+      .catch(() => {}); // unsupported or closed: the other layers carry on
+  },
+
+  /** Sparse high bells in D minor pentatonic (night sky, hidden lake). 32 s loop. */
+  bells(ctx, out, t0) {
+    const notes: [number, number, number][] = [
+      // [time s, freq, pan]
+      [1.0, 1174.66, 0.4], [3.2, 880, -0.3], [6.5, 1046.5, 0.2], [9.1, 783.99, -0.5],
+      [13.0, 1174.66, 0.5], [16.4, 698.46, -0.2], [19.8, 880, 0.3], [24.0, 1567.98, -0.4], [27.5, 1046.5, 0.1],
+    ];
+    void renderLoop(ctx, 32, 4.5, (oc, dest) => {
+      for (const [at, f, p] of notes) {
+        const pan = oc.createStereoPanner();
+        pan.pan.value = p;
+        pan.connect(dest);
+        // Inharmonic partials give a bell / glass tone.
+        for (const [ratio, a, decay] of [
+          [1, 0.05, 1.6],
+          [2.76, 0.018, 0.7],
+          [5.4, 0.006, 0.35],
+        ] as const) {
+          const o = oc.createOscillator();
+          o.frequency.value = f * ratio;
+          const g = oc.createGain();
+          g.gain.setValueAtTime(0, at);
+          g.gain.linearRampToValueAtTime(a, at + 0.003);
+          g.gain.setTargetAtTime(0, at + 0.003, decay);
+          o.connect(g).connect(pan);
+          o.start(at);
+          o.stop(at + 4.5);
+        }
+      }
+    }).then((buf) => {
+      const delay = ctx.createDelay(1);
+      delay.delayTime.value = 0.42;
+      const fb = ctx.createGain();
+      fb.gain.value = 0.4;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.45;
+      delay.connect(fb).connect(delay);
+      delay.connect(wet).connect(out);
+      const mid = ctx.createGain();
+      mid.connect(out);
+      mid.connect(delay);
+      playLoop(ctx, buf, mid, t0);
+    }).catch(() => {});
   },
 };

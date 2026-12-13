@@ -58,3 +58,31 @@ describe("journey timeline", () => {
     expect(progress(3, 1, 2)).toBe(1);
   });
 });
+
+import { scrollToTimeline, timelineToScroll, transitionScreens, type Anchor } from "@/lib/journey";
+
+describe("scroll ↔ timeline mapping", () => {
+  const A: Anchor[] = [
+    [0, 0],
+    [2000, 2.6],
+    [3260, 4],
+    [5000, 6.6],
+  ];
+  it("is piecewise linear and clamped", () => {
+    expect(scrollToTimeline(-10, A)).toBe(0);
+    expect(scrollToTimeline(1000, A)).toBeCloseTo(1.3);
+    expect(scrollToTimeline(2630, A)).toBeCloseTo(3.3);
+    expect(scrollToTimeline(1e6, A)).toBe(6.6);
+    expect(scrollToTimeline(5, [])).toBe(0);
+  });
+  it("inverse round-trips", () => {
+    for (const px of [0, 500, 2000, 2400, 3260, 4100, 5000]) expect(timelineToScroll(scrollToTimeline(px, A), A)).toBeCloseTo(px);
+  });
+  it("each transition spacer covers the scene change", () => {
+    CHAPTERS.slice(0, -1).forEach((c, i) => {
+      expect(transitionScreens(i)).toBeGreaterThan(1);
+      const cut = KEYS.find((k, j) => j > 0 && KEYS[j - 1].scene !== k.scene && k.at > c.restEnd && k.at < CHAPTERS[i + 1].at);
+      expect(cut, c.id).toBeDefined();
+    });
+  });
+});

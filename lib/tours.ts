@@ -57,7 +57,7 @@ export const PHOTOS = {
   shyrdak: { src: "/media/tours/shyrdak-960.webp", place: "Issyk-Kul Region", credit: "Ada Awa · CC BY-SA 2.0", source: C("Kyrgyz shyrdak.jpg") },
   burana: { src: "/media/tours/burana-960.webp", place: "Burana Tower, Chüy Region", credit: "Bernard Gagnon · CC0", source: C("Burana Tower, Kyrgyzstan 01.jpg") },
   tashrabat: { src: "/media/tours/tashrabat-960.webp", place: "Tash Rabat, Naryn Region", credit: "Martin Jung · CC BY-SA 3.0", source: C("Tash Rabat September 2012.jpg") },
-  issykkul: { src: "/media/tours/issyk-kul-960.webp", place: "Southern shore of Issyk-Kul", credit: "Ninara · CC BY 2.0", source: C("Issyk-Kul, Kyrgyzstan (43713946455).jpg") },
+  issykkul: { src: "/media/tours/issyk-kul-960.webp", place: "Southern shore of Issyk-Kul", credit: "Ninara · CC BY 2.0", source: C("Issyk-Kul, Kyrgyzstan (29685360547).jpg") },
 } satisfies Record<string, Photo>;
 
 const IMG = Object.fromEntries(Object.entries(PHOTOS).map(([k, v]) => [k, v.src])) as Record<keyof typeof PHOTOS, string>;

@@ -41,15 +41,17 @@ export interface JourneyChapter {
   n: string;
   name: string;
   at: number;
+  /** Timeline position where the chapter's content ends and its transition begins. */
+  restEnd: number;
   love: Love | null;
 }
 
 export const CHAPTERS: JourneyChapter[] = [
-  { id: "mountains", n: "I", name: "Mountains", at: 0, love: "mountains" },
-  { id: "nature", n: "II", name: "Nature", at: 4, love: "nature" },
-  { id: "wonders", n: "III", name: "Hidden Wonders", at: 8, love: "mountains" },
-  { id: "culture", n: "IV", name: "Culture", at: 12, love: "culture" },
-  { id: "invitation", n: "V", name: "Invitation", at: 16.4, love: null },
+  { id: "mountains", n: "I", name: "Mountains", at: 0, restEnd: 2.6, love: "mountains" },
+  { id: "nature", n: "II", name: "Nature", at: 4, restEnd: 6.6, love: "nature" },
+  { id: "wonders", n: "III", name: "Hidden Wonders", at: 8, restEnd: 10.6, love: "mountains" },
+  { id: "culture", n: "IV", name: "Culture", at: 12, restEnd: 14.6, love: "culture" },
+  { id: "invitation", n: "V", name: "Invitation", at: 16.4, restEnd: 20.5, love: null },
 ];
 
 export const TOTAL_SCREENS = 20.5;
@@ -128,3 +130,41 @@ export function chapterAt(y: number) {
 
 /** 0..1 progress of `y` through [a, b]. */
 export const progress = (y: number, a: number, b: number) => Math.max(0, Math.min(1, (y - a) / (b - a)));
+
+/**
+ * Scroll ↔ timeline mapping. Chapter content flows normally (so it never
+ * overlaps on any screen), and the page measures where each chapter starts and
+ * where its content ends. Anchors are [scrollY px, timeline] pairs, ascending;
+ * between anchors the mapping is linear, so each transition plays over its own
+ * spacer whatever the content height is.
+ */
+export type Anchor = [px: number, t: number];
+
+export function scrollToTimeline(px: number, anchors: Anchor[]): number {
+  if (!anchors.length) return 0;
+  if (px <= anchors[0][0]) return anchors[0][1];
+  for (let i = 1; i < anchors.length; i++) {
+    const [p1, t1] = anchors[i];
+    if (px <= p1) {
+      const [p0, t0] = anchors[i - 1];
+      return p1 === p0 ? t1 : t0 + ((px - p0) / (p1 - p0)) * (t1 - t0);
+    }
+  }
+  return anchors[anchors.length - 1][1];
+}
+
+export function timelineToScroll(t: number, anchors: Anchor[]): number {
+  if (!anchors.length) return 0;
+  if (t <= anchors[0][1]) return anchors[0][0];
+  for (let i = 1; i < anchors.length; i++) {
+    const [p1, t1] = anchors[i];
+    if (t <= t1) {
+      const [p0, t0] = anchors[i - 1];
+      return t1 === t0 ? p1 : p0 + ((t - t0) / (t1 - t0)) * (p1 - p0);
+    }
+  }
+  return anchors[anchors.length - 1][0];
+}
+
+/** Transition spacer after each chapter's content, in screens (same pace as the timeline). */
+export const transitionScreens = (i: number) => (i < CHAPTERS.length - 1 ? CHAPTERS[i + 1].at - CHAPTERS[i].restEnd : 0);

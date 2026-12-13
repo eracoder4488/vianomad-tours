@@ -13,11 +13,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ExampleNotice, TourCard, WhatsAppButton } from "@/components/tours";
 import { Director } from "@/lib/director";
-import { CHAPTERS, TOTAL_SCREENS, chapterAt, progress, sampleJourney, sampleJourneyReduced } from "@/lib/journey";
+import {
+  CHAPTERS,
+  TOTAL_SCREENS,
+  chapterAt,
+  sampleJourney,
+  sampleJourneyReduced,
+  scrollToTimeline,
+  timelineToScroll,
+  transitionScreens,
+  type Anchor,
+} from "@/lib/journey";
 import type { MediaManifest } from "@/lib/media";
 import { toursFor } from "@/lib/tours";
+import { SoundEngine, type SoundScene } from "@/lib/sound";
 import type { LookInput, Orientation } from "../Stage";
-import { AltitudeGauge, Block, BoardingPass, Choose, Etiquette, LakeFacts, SeasonRing, Title, ToursRow } from "./FieldNotes";
+import { AltitudeGauge, BoardingPass, Choose, Etiquette, LakeFacts, SeasonRing, Title, ToursRow } from "./FieldNotes";
 
 const Stage = dynamic(() => import("../Stage"), { ssr: false });
 
@@ -70,11 +81,173 @@ function useSongKulNow() {
   return now;
 }
 
+/**
+ * Measures each chapter's start and content end (document px) and turns them
+ * into scroll ↔ timeline anchors. Re-measured on resize and content changes.
+ */
+function useAnchors() {
+  const root = useRef<HTMLDivElement>(null);
+  const anchors = useRef<Anchor[]>([]);
+  const measure = useCallback(() => {
+    const el = root.current;
+    if (!el) return;
+    const y = (n: Element) => n.getBoundingClientRect().top + window.scrollY;
+    const list: Anchor[] = [];
+    el.querySelectorAll<HTMLElement>("[data-chapter]").forEach((sec) => {
+      const i = Number(sec.dataset.chapter);
+      const c = CHAPTERS[i];
+      const end = sec.querySelector("[data-rest-end]");
+      list.push([y(sec), c.at]);
+      if (end) list.push([y(end) - window.innerHeight * 0.35, c.restEnd]);
+    });
+    const last = el.querySelector("[data-chapter='4']");
+    if (last) list.push([y(last) + last.getBoundingClientRect().height, TOTAL_SCREENS]);
+    // Keep strictly ascending (a very short chapter must not reverse the mapping).
+    for (let i = 1; i < list.length; i++) list[i][0] = Math.max(list[i][0], list[i - 1][0] + 1);
+    list[0][0] = 0;
+    anchors.current = list;
+  }, []);
+  useEffect(() => {
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (root.current) ro.observe(root.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
+  return { root, anchors, anchor: measure };
+}
+
+/** One chapter: content in normal flow, then an empty spacer where its transition plays. */
+function Chapter({ i, children }: { i: number; anchor: () => void; children: React.ReactNode }) {
+  const c = CHAPTERS[i];
+  const spacer = transitionScreens(i);
+  return (
+    <section id={c.id} data-chapter={i} aria-label={`Chapter ${c.n}: ${c.name}`} className="pointer-events-none relative z-20 px-5 md:px-10 [&>*]:pointer-events-auto">
+      {children}
+      <div data-rest-end aria-hidden className="h-[18svh] md:h-[35svh]" />
+      {spacer > 0 && <div aria-hidden className="h-[calc(var(--sp)*80svh)] md:h-[calc(var(--sp)*100svh)]" style={{ "--sp": spacer } as React.CSSProperties} />}
+    </section>
+  );
+}
+
+/** Field-note cards sit to the right on wide screens. */
+function Side({ children }: { children: React.ReactNode }) {
+  return <div className="max-w-xl md:ml-auto md:mr-24">{children}</div>;
+}
+
+/** Music for each chapter (lib/sound.ts mixes). */
+const CHAPTER_SOUND: SoundScene[] = ["mountains", "nature", "wonders", "culture", "night"];
+const SOUND_KEY = "vn-sound";
+
+/**
+ * Sound is ON by default. Browsers only allow audio after a tap, click or key
+ * press (scrolling does not count), so the score starts on the first such
+ * gesture anywhere on the page. Turning it off is remembered.
+ */
+function useJourneySound() {
+  const engine = useRef<SoundEngine | null>(null);
+  const [wanted, setWanted] = useState(true);
+  const [playing, setPlaying] = useState(false);
+  const [denied, setDenied] = useState(false);
+  const wantedRef = useRef(true);
+  const last = useRef<{ scene: SoundScene | null; clouds: number }>({ scene: null, clouds: -1 });
+
+  const start = useCallback(async () => {
+    engine.current ??= new SoundEngine();
+    const ok = await engine.current.start();
+    if (!wantedRef.current) return void engine.current.stop(); // turned off while starting
+    setPlaying(ok && engine.current.running);
+    setDenied(!ok);
+  }, []);
+
+  useEffect(() => {
+    const off = localStorage.getItem(SOUND_KEY) === "off";
+    wantedRef.current = !off;
+    setWanted(!off);
+    const gesture = (e: Event) => {
+      if (!wantedRef.current || engine.current?.running) return;
+      if ((e.target as Element | null)?.closest?.("[data-sound-toggle]")) return; // the toggle handles itself
+      if (e instanceof KeyboardEvent && (e.key === "Escape" || e.key === "Tab")) return;
+      void start();
+    };
+    const opts = { capture: true, passive: true } as const;
+    for (const t of ["pointerup", "keydown", "touchend"]) window.addEventListener(t, gesture, opts);
+    const vis = () => (document.hidden ? engine.current?.suspend() : engine.current?.resume());
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      for (const t of ["pointerup", "keydown", "touchend"]) window.removeEventListener(t, gesture, opts);
+      document.removeEventListener("visibilitychange", vis);
+      engine.current?.dispose();
+      engine.current = null;
+    };
+  }, [start]);
+
+  const toggle = useCallback(async () => {
+    const next = !wantedRef.current || !engine.current?.running;
+    wantedRef.current = next;
+    setWanted(next);
+    localStorage.setItem(SOUND_KEY, next ? "on" : "off");
+    if (next) await start();
+    else {
+      setPlaying(false);
+      await engine.current?.stop();
+    }
+  }, [start]);
+
+  /** Called ~30×/s from the scroll loop; only touches the mix when something changed. */
+  const follow = useCallback((scene: SoundScene, clouds: number) => {
+    const e = engine.current;
+    if (!e?.running) return;
+    const l = last.current;
+    if (scene !== l.scene) {
+      l.scene = scene;
+      e.setScene(scene);
+    }
+    if (Math.abs(clouds - l.clouds) > 0.02) {
+      l.clouds = clouds;
+      e.setIntensity(clouds);
+    }
+  }, []);
+
+  return useMemo(() => ({ wanted, playing, denied, toggle, follow }), [wanted, playing, denied, toggle, follow]);
+}
+
+function SoundToggle({ wanted, playing, denied, toggle }: ReturnType<typeof useJourneySound>) {
+  const label = denied ? "Sound unavailable" : !wanted ? "Sound off" : playing ? "Sound on" : "Tap for sound";
+  return (
+    <button
+      type="button"
+      data-sound-toggle
+      onClick={toggle}
+      aria-pressed={wanted && playing}
+      aria-label={wanted && playing ? "Sound on. Turn sound off" : "Sound off. Turn sound on"}
+      title={denied ? "Audio is unavailable in this browser" : undefined}
+      className="vn-focus inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-1.5 text-sm text-felt/90 hover:text-felt sm:px-2"
+    >
+      <span className={wanted && !playing && !denied ? "motion-safe:animate-pulse" : ""}>
+        <SpeakerIcon on={wanted && playing} />
+      </span>
+      <span className="max-sm:sr-only">{label}</span>
+    </button>
+  );
+}
+
+function SpeakerIcon({ on }: { on: boolean }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
+      {on ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
+    </svg>
+  );
+}
+
 export function Journey({ media, journey }: { media: MediaManifest; journey: JourneyMedia }) {
   const director = useMemo(() => new Director(), []);
   const look = useRef<LookInput>({ x: 0, y: 0 });
   const [orientation, setOrientation] = useState<Orientation>("landscape");
-  const [y, setY] = useState(0);
   const [chapter, setChapter] = useState(0);
   const [sheet, setSheet] = useState(false);
   const [gl, setGl] = useState<"pending" | "on" | "off">("pending");
@@ -82,10 +255,13 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
   const [hidden, setHidden] = useState(false);
   const [scene, setScene] = useState(0);
   const [ready, setReady] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const darkRef = useRef<HTMLDivElement>(null);
   const nightRef = useRef<HTMLDivElement>(null);
   const sheetClose = useRef<HTMLButtonElement>(null);
   const now = useSongKulNow();
+  const { root, anchors, anchor } = useAnchors();
+  const sound = useJourneySound();
 
   useEffect(() => {
     const fit = () => setOrientation(window.innerWidth / window.innerHeight < 0.8 ? "portrait" : "landscape");
@@ -118,10 +294,10 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
   // Scroll → (eased) position → pose. Runs every frame; React state only ~30×/s for the UI.
   useEffect(() => {
     let raf = 0;
-    let pos = window.scrollY / window.innerHeight;
+    let pos = scrollToTimeline(window.scrollY, anchors.current);
     let last = -1;
     const tick = (t: number) => {
-      const target = window.scrollY / window.innerHeight;
+      const target = scrollToTimeline(window.scrollY, anchors.current);
       pos = reduced ? target : pos + (target - pos) * 0.1;
       if (Math.abs(target - pos) < 0.0005) pos = target;
       const k = reduced ? sampleJourneyReduced(pos) : sampleJourney(pos);
@@ -136,8 +312,9 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
       if (nightRef.current) nightRef.current.style.opacity = String(k.night);
       if (t - last > 33) {
         last = t;
-        setY(pos);
         setChapter(chapterAt(pos));
+        setScrolled(window.scrollY > window.innerHeight * 0.6);
+        sound.follow(CHAPTER_SOUND[chapterAt(pos)], k.clouds);
         setScene(k.scene);
       }
       raf = requestAnimationFrame(tick);
@@ -153,7 +330,7 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", move);
     };
-  }, [director, reduced]);
+  }, [director, reduced, sound]);
 
   useEffect(() => {
     if (!sheet) return;
@@ -163,8 +340,9 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
     return () => window.removeEventListener("keydown", esc);
   }, [sheet]);
 
-  const go = (at: number) =>
-    window.scrollTo({ top: at * window.innerHeight + (at ? 2 : 0), behavior: reduced ? "auto" : "smooth" });
+  const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+  const go = (at: number) => window.scrollTo({ top: timelineToScroll(at, anchors.current) + (at ? 2 : 0), behavior });
+  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior, block: "start" });
   const fail = useCallback(() => setGl("off"), []);
   const onReady = useCallback(() => setReady(true), []);
   const noop = useCallback(() => {}, []);
@@ -172,7 +350,7 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
   const chTours = ch.love ? toursFor(ch.love) : [];
 
   return (
-    <div id="experience" data-journey-chapter={ch.id} data-journey-gl={gl} className="relative text-felt" style={{ minHeight: `${TOTAL_SCREENS * 100}svh` }}>
+    <div id="experience" data-journey-chapter={ch.id} data-journey-gl={gl} className="relative text-felt" ref={root}>
       {/* Stage */}
       <div className="fixed inset-0 bg-forest" aria-hidden>
         {gl === "on" && (
@@ -211,20 +389,21 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
       </div>
 
       {/* Chrome */}
-      <div className="fixed inset-x-0 top-0 z-40">
+      <div className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${scrolled ? "bg-[#0e1c16]/80 backdrop-blur-md" : ""}`}>
         <ExampleNotice />
-        <header className="flex items-center justify-between px-5 pt-2 md:px-10">
+        <header className="flex items-center justify-between gap-2 px-4 py-1 sm:px-5 md:px-10">
           <BrandMark />
-          <nav aria-label="Main" className="flex items-center gap-2 text-sm">
-            <Link href="/tours" className="vn-focus vn-ghost inline-flex min-h-11 items-center px-2">
+          <nav aria-label="Main" className="flex items-center gap-0.5 text-sm sm:gap-2">
+            <Link href="/tours" className="vn-focus vn-ghost inline-flex min-h-11 items-center px-1 sm:px-2">
               Tours
             </Link>
-            <WhatsAppButton label="Chat" />
+            <SoundToggle {...sound} />
+            <WhatsAppButton label="Chat" compact />
           </nav>
         </header>
       </div>
 
-      <nav aria-label="Chapters" className="fixed right-3 top-1/2 z-40 -translate-y-1/2 md:right-6">
+      <nav aria-label="Chapters" className="fixed right-1 top-1/2 z-10 -translate-y-1/2 md:right-6 md:z-40">
         <ol className="flex flex-col items-end gap-3">
           {CHAPTERS.map((c, i) => (
             <li key={c.id}>
@@ -250,7 +429,7 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
           type="button"
           onClick={() => setSheet(true)}
           aria-haspopup="dialog"
-          className="vn-focus fixed bottom-4 left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-felt/30 bg-[#0e1c16]/80 px-4 text-sm backdrop-blur md:bottom-6 md:left-10"
+          className="vn-focus fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-felt/30 bg-[#0e1c16]/80 px-4 text-sm backdrop-blur md:bottom-6 md:left-10"
         >
           <span className="grid h-6 w-6 place-items-center rounded-full bg-gold-light text-xs font-semibold text-forest">{chTours.length}</span>
           Tours here · {ch.name}
@@ -286,8 +465,8 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
       )}
 
       {/* Chapter I · Mountains */}
-      <Block at={0} full id="mountains">
-        <div className="flex h-full flex-col justify-end pb-24 md:pb-20">
+      <Chapter i={0} anchor={anchor}>
+        <div className="flex h-[100svh] flex-col justify-end pb-[max(6rem,calc(env(safe-area-inset-bottom)+5rem))] md:pb-20">
           {now && (
             <p className="mb-6 inline-flex w-fit items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-xs backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[#7fe0a0] motion-safe:animate-pulse" />
@@ -295,12 +474,12 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
             </p>
           )}
           <p className="vn-eyebrow text-gold-light">Chapter I · Mountains</p>
-          <h1 className="mt-3 font-display text-[clamp(3rem,11vw,7.5rem)] leading-[0.95]">Beyond the known.</h1>
+          <h1 className="mt-3 font-display text-[clamp(2.75rem,11vw,7.5rem)] leading-[0.95]">Beyond the known.</h1>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/tours" className="vn-focus vn-btn vn-btn--primary">
               Explore tours
             </Link>
-            <button type="button" onClick={() => go(17.4)} className="vn-focus vn-btn vn-btn--ghost">
+            <button type="button" onClick={() => goTo("plan")} className="vn-focus vn-btn vn-btn--ghost">
               Plan your journey
             </button>
           </div>
@@ -308,59 +487,48 @@ export function Journey({ media, journey }: { media: MediaManifest; journey: Jou
             Scroll to fly ↓
           </button>
         </div>
-      </Block>
-      <Block at={1}>
         <Title k="I · Mountains" t="Above 3,000 metres" l="Glacial lakes and peaks of the Tian Shan. Keep scrolling — the eagle leads the way." />
-      </Block>
-      <Block at={1.7} side="right">
-        <AltitudeGauge p={progress(y, 1.3, 2.1)} />
-      </Block>
-      <Block at={2.25}>
+        <Side>
+          <AltitudeGauge />
+        </Side>
         <ToursRow love="mountains" label="Journeys to the mountains" />
-      </Block>
+      </Chapter>
 
       {/* Chapter II · Nature */}
-      <Block at={4.25} id="nature">
+      <Chapter i={1} anchor={anchor}>
         <Title k="II · Nature" t="Summer on the jailoo" l="Each summer, herders move up to the high pastures with their yurts and horses." />
-      </Block>
-      <Block at={4.95} side="right">
-        <SeasonRing p={progress(y, 4.6, 5.4)} />
-      </Block>
-      <Block at={5.7}>
+        <Side>
+          <SeasonRing />
+        </Side>
         <ToursRow love="nature" label="Journeys to the pastures" />
-      </Block>
+      </Chapter>
 
       {/* Chapter III · Hidden Wonders */}
-      <Block at={8.25} id="wonders">
+      <Chapter i={2} anchor={anchor}>
         <Title k="III · Hidden Wonders" t="The hidden lake" l="Kel-Suu, Naryn Region. Its outflow starts underground, below the lake." />
-      </Block>
-      <Block at={8.95} side="right">
-        <LakeFacts p={progress(y, 8.6, 9.3)} />
-      </Block>
-      <Block at={9.7}>
+        <Side>
+          <LakeFacts />
+        </Side>
         <ToursRow love="mountains" label="Journeys to Kel-Suu" />
-      </Block>
+      </Chapter>
 
       {/* Chapter IV · Culture */}
-      <Block at={12.25} id="culture">
+      <Chapter i={3} anchor={anchor}>
         <Title k="IV · Culture" t="A guest in the yurt" l="On the summer jailoo, sharing kumis is an essential part of Kyrgyz hospitality." />
-      </Block>
-      <Block at={12.95} side="right">
-        <Etiquette />
-      </Block>
-      <Block at={13.7}>
+        <Side>
+          <Etiquette />
+        </Side>
         <ToursRow love="culture" label="Journeys into nomad culture" />
-      </Block>
+      </Chapter>
 
       {/* Chapter V · Invitation */}
-      <Block at={16.6} id="invitation">
+      <Chapter i={4} anchor={anchor}>
         <Title k="V · Invitation" t="The sky is open" l="Lie back in the yurt and look up through the tunduk. Then come and see it yourself." />
-      </Block>
-      {/* The ending flows normally so it can grow (picks, cards) without overlapping what follows. */}
-      <section id="plan" className="relative z-20 mx-auto max-w-3xl px-5 pb-[20svh] md:px-10" style={{ paddingTop: "1740svh" }}>
-        <BoardingPass />
-        <Choose />
-      </section>
+        <div id="plan" className="mx-auto max-w-3xl scroll-mt-24 pb-[20svh]">
+          <BoardingPass />
+          <Choose />
+        </div>
+      </Chapter>
     </div>
   );
 }

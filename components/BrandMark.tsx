@@ -17,9 +17,9 @@ export function RidgeIcon({ className = "" }: { className?: string }) {
 
 export function BrandMark({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="vn-focus inline-flex min-h-11 items-center gap-3 rounded-sm text-felt">
+    <Link href={href} className="vn-focus inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm text-felt min-[360px]:gap-3">
       <RidgeIcon className="shrink-0" />
-      <span className="font-display text-[1.375rem] leading-none tracking-tight sm:text-2xl">viaNomad.Tours</span>
+      <span className="font-display text-[1.2rem] leading-none tracking-tight min-[360px]:text-[1.375rem] sm:text-2xl">viaNomad.Tours</span>
     </Link>
   );
 }
