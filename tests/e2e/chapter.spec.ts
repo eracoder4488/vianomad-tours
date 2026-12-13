@@ -42,7 +42,7 @@ for (const vp of VIEWPORTS) {
 
     test("first paint, layout and full journey", async ({ page }, info) => {
       const errors = watchErrors(page);
-      await page.goto("/");
+      await page.goto("/v05");
       await expect(gate(page)).toBeVisible();
       await expect(page.getByRole("link", { name: /tours/i }).first()).toBeVisible(); // header reachable above the gate
       await settle(page, { enter: false });
@@ -106,7 +106,7 @@ test.describe("controls", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test("keyboard activation without holding", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page);
     await hold(page).focus();
     await page.keyboard.press("Enter");
@@ -115,7 +115,7 @@ test.describe("controls", () => {
   });
 
   test("eagle guide loads after first paint and never blocks the journey", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page);
     test.skip((await stage(page).getAttribute("data-renderer")) !== "webgl", "eagle is WebGL-only");
     // The model is local-only (gitignored, UNLICENSED); a clone without it must still work.
@@ -135,7 +135,7 @@ test.describe("controls", () => {
     await page.route("**/media/eagle/**", (r) => r.abort());
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page);
     await hold(page).focus();
     await page.keyboard.press("Enter");
@@ -144,7 +144,7 @@ test.describe("controls", () => {
   });
 
   test("skip during flight and from the opening", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page);
     await hold(page).focus();
     await page.keyboard.press("Enter");
@@ -156,11 +156,10 @@ test.describe("controls", () => {
   });
 
   test("tours exit works", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/v05");
     await page.getByRole("link", { name: /Explore tours/ }).first().click();
     await expect(page).toHaveURL(/\/tours$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Explore tours" })).toBeVisible();
-    await expect(page.getByText(/placeholder for the tour catalogue/)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Find your journey" })).toBeVisible();
   });
 
   test("audio starts only after a gesture", async ({ page }) => {
@@ -175,7 +174,7 @@ test.describe("controls", () => {
         }
       } as typeof AudioContext;
     });
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page);
     await hold(page).focus();
     await page.keyboard.press("Enter");
@@ -199,7 +198,7 @@ test.describe("controls", () => {
         }
       } as typeof AudioContext;
     });
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page, { enter: false });
     await expect(gate(page)).toBeVisible();
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
@@ -223,7 +222,7 @@ test.describe("controls", () => {
   test("without JavaScript the gate is hidden and the photo and copy show", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
-    await page.goto("/");
+    await page.goto("/v05");
     await expect(gate(page)).toBeHidden();
     await expect(page.getByRole("heading", { level: 1, name: "Beyond the known." })).toBeVisible();
     await expect(page.locator("picture img").first()).toBeVisible();
@@ -231,7 +230,7 @@ test.describe("controls", () => {
   });
 
   test("resize mid-flight still resolves", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page);
     await hold(page).focus();
     await page.keyboard.press("Enter");
@@ -250,7 +249,7 @@ test.describe("fallbacks", () => {
 
   test("reduced motion uses the static route", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("/v05");
     await expect(stage(page)).toHaveAttribute("data-renderer", "poster");
     await expect(stage(page)).toHaveAttribute("data-fallback", "reduced-motion");
     await expect(page.locator("canvas")).toHaveCount(0);
@@ -271,7 +270,7 @@ test.describe("fallbacks", () => {
         return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest);
       };
     });
-    await page.goto("/");
+    await page.goto("/v05");
     await expect(stage(page)).toHaveAttribute("data-fallback", "no-webgl");
     await passGate(page);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -283,7 +282,7 @@ test.describe("fallbacks", () => {
 
   test("failed scene textures fall back with retry", async ({ page }) => {
     await page.route(/-tex-\d+\.webp$/, (r) => r.abort());
-    await page.goto("/");
+    await page.goto("/v05");
     await expect(stage(page)).toHaveAttribute("data-fallback", "asset-failed", { timeout: 30_000 });
     await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
     await passGate(page);
@@ -296,7 +295,7 @@ test.describe("chapter II — the jailoo", () => {
   const mist = (p: Page) => stage(p);
 
   async function toChapter2(page: Page) {
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page);
     await page.getByRole("button", { name: "Skip" }).click();
     await page.getByRole("button", { name: /Continue to Chapter II/ }).click();
@@ -347,7 +346,7 @@ test.describe("chapter II — the jailoo", () => {
 
   test("chapter menu: II reachable, III–V disabled, Escape closes", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
+    await page.goto("/v05");
     await settle(page);
     const trigger = page.getByRole("button", { name: /Chapters: chapter 1 of 5/ });
     await trigger.click();
@@ -365,7 +364,7 @@ test.describe("chapter II — the jailoo", () => {
   test("reduced motion: chapter II resolves without animation", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/v05");
     await passGate(page);
     await page.getByRole("button", { name: "Skip" }).click();
     await page.getByRole("button", { name: /Continue to Chapter II/ }).click();

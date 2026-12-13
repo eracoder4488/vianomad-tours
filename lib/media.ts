@@ -19,7 +19,7 @@ export interface ImageSet {
 }
 
 export interface SceneMedia {
-  id: "mountain" | "valley" | "jailoo";
+  id: string;
   /** Location exactly as supported by the source's own evidence. */
   location: string;
   alt: string;

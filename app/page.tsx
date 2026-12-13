@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { Experience } from "@/experience/Experience";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { Journey, type JourneyMedia } from "@/experience/journey/Journey";
 import media from "@/lib/generated/media.json";
-import type { MediaManifest } from "@/lib/media";
+import journey from "@/lib/generated/media.journey.json";
+import type { MediaManifest, SceneMedia } from "@/lib/media";
+import { PHOTOS } from "@/lib/tours";
 
 /**
  * MEDIA_SET=<name> (build-time, local only) swaps in lib/generated/media.<name>.json,
- * produced by `pnpm assets:build --set <name>`. Used to preview user-supplied photos
- * that are not licensed for publication; the default set stays the licensed one.
+ * produced by `pnpm assets:build --set <name>`. The default set is the licensed one.
  */
 function loadMedia(): MediaManifest {
   const set = process.env.MEDIA_SET;
@@ -20,18 +21,22 @@ function loadMedia(): MediaManifest {
 }
 
 const m = loadMedia();
+const j = journey.scenes as unknown as JourneyMedia & Record<string, SceneMedia>;
 
 export default function Home() {
+  const stage: SceneMedia[] = [m.scenes.mountain, m.scenes.jailoo, j["kelsuu-arch"], j.yurt, j.tunduk].filter(Boolean) as SceneMedia[];
+  const cards = Object.values(PHOTOS).filter((p) => !stage.some((s) => s.sourceUrl === p.source));
   return (
-    <main>
-      <Experience media={m} />
-      {/* Server-rendered context below the stage: readable without JS, WebGL or media. */}
-      <section id="after" className="mx-auto max-w-3xl px-5 py-20 md:px-10 md:py-28">
-        <p className="vn-eyebrow text-gold-light">Prototype V0.4 · Chapter I of V</p>
-        <h2 className="mt-4 font-display text-4xl leading-tight md:text-5xl">An opening chapter, not yet the full journey.</h2>
+    <main className="bg-[#0e1c16]">
+      <Journey media={m} journey={j} />
+      {/* Server-rendered context after the journey: readable without JS, WebGL or media. */}
+      <section id="after" className="relative z-20 mx-auto max-w-3xl px-5 py-20 md:px-10 md:py-28">
+        <p className="vn-eyebrow text-gold-light">Prototype · five chapters</p>
+        <h2 className="mt-4 font-display text-4xl leading-tight md:text-5xl">Every photograph is a real place in Kyrgyzstan.</h2>
         <p className="mt-6 max-w-prose leading-relaxed text-felt/85">
-          Hold the button to follow the wind from the mountains into a valley. The two photographs are real places in Kyrgyzstan,
-          credited below; the cut between them is artistic, not a continuous flight. Further chapters, tours and enquiries come later.
+          The transitions between chapters — the clouds, the mist, the dusk and the night sky — are artistic, not a continuous
+          flight. Tours, prices and dates shown here are examples until real itineraries are published; nothing can be booked
+          or sent from this prototype.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/tours" className="vn-focus vn-btn vn-btn--primary">Explore tours</Link>
@@ -39,7 +44,7 @@ export default function Home() {
         </div>
         <h3 className="mt-16 vn-eyebrow text-felt/70">Photography</h3>
         <ul className="mt-4 space-y-3 text-sm leading-relaxed text-felt/80">
-          {[m.scenes.mountain, m.scenes.valley].map((s) => (
+          {stage.map((s) => (
             <li key={s.id}>
               <strong className="font-medium text-felt">{s.location}</strong> — {s.credit}{" "}
               {s.sourceUrl && (
@@ -47,7 +52,14 @@ export default function Home() {
               )}
             </li>
           ))}
+          {cards.map((p) => (
+            <li key={p.src}>
+              <strong className="font-medium text-felt">{p.place}</strong> — {p.credit}{" "}
+              <a href={p.source} className="vn-focus underline underline-offset-2" target="_blank" rel="noreferrer">source</a>
+            </li>
+          ))}
         </ul>
+        <p className="mt-6 text-xs text-felt/60">Depth for the 3D effect is estimated by a model (Depth Anything V2 Small), not measured.</p>
       </section>
     </main>
   );

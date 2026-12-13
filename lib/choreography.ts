@@ -30,7 +30,7 @@ export interface RigPose {
   fovScale: number;
   clouds: number;
   /** 0 = mountain, 1 = valley (Chapter I), 2 = jailoo (Chapter II). Swaps only at full occlusion. */
-  scene: 0 | 1 | 2;
+  scene: number;
 }
 
 export const POSES = {

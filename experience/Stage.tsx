@@ -33,6 +33,12 @@ interface StageProps {
   /** Stream Chapter II textures (set once Chapter I is nearly done, or on navigation). */
   wantJailoo: boolean;
   onJailooReady: () => void;
+  /** Optional extra scenes (ids >= 3), loaded after first frame. Used by the journey mockup. */
+  extraScenes?: { id: number; texture: string; depth: string; width: number; height: number }[];
+  /** Skip the Chapter I valley photo (the journey never shows scene 1). */
+  skipValley?: boolean;
+  /** prefers-reduced-motion: no idle camera drift and no eagle. */
+  reducedMotion?: boolean;
 }
 
 interface SceneTextures {
@@ -58,7 +64,7 @@ function loadTexture(loader: THREE.TextureLoader, url: string, color: boolean) {
   });
 }
 
-async function loadScenes(media: MediaManifest, o: Orientation) {
+async function loadScenes(media: MediaManifest, o: Orientation, withValley = true) {
   const loader = new THREE.TextureLoader();
   const one = async (id: "mountain" | "valley") => {
     const set = media.scenes[id][o];
@@ -70,13 +76,14 @@ async function loadScenes(media: MediaManifest, o: Orientation) {
   };
   // Active scene first so the opening shot is never blocked by the next one.
   const mountain = await one("mountain");
-  const valley = await one("valley");
+  const valley = withValley ? await one("valley") : null;
   return { mountain, valley };
 }
 
-function dispose(t: { mountain: SceneTextures; valley: SceneTextures } | null) {
+function dispose(t: { mountain: SceneTextures; valley: SceneTextures | null } | null) {
   if (!t) return;
   for (const s of [t.mountain, t.valley]) {
+    if (!s) continue;
     s.map.dispose();
     s.depth.dispose();
   }
@@ -84,14 +91,14 @@ function dispose(t: { mountain: SceneTextures; valley: SceneTextures } | null) {
 
 export default function Stage(props: StageProps) {
   const { media, orientation, onReady, onFail } = props;
-  const [tex, setTex] = useState<{ mountain: SceneTextures; valley: SceneTextures } | null>(null);
+  const [tex, setTex] = useState<{ mountain: SceneTextures; valley: SceneTextures | null } | null>(null);
   const readyOnce = useRef(false);
   // The eagle loads only after the opening shot has drawn, so it never delays first paint.
   const [eagleOn, setEagleOn] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    loadScenes(media, orientation).then(
+    loadScenes(media, orientation, !props.skipValley).then(
       (t) => {
         if (!alive) return dispose(t);
         setTex((prev) => {
@@ -104,7 +111,7 @@ export default function Stage(props: StageProps) {
     return () => {
       alive = false;
     };
-  }, [media, orientation, onFail]);
+  }, [media, orientation, onFail, props.skipValley]);
 
   useEffect(() => () => setTex((prev) => (dispose(prev), null)), []);
 
@@ -133,6 +140,33 @@ export default function Stage(props: StageProps) {
     };
   }, [wantJailoo, media, orientation, onJailooReady, onFail]);
   useEffect(() => () => setJailoo((prev) => (prev?.map.dispose(), prev?.depth.dispose(), null)), []);
+
+  const [extra, setExtra] = useState<{ id: number; t: SceneTextures }[]>([]);
+  const { extraScenes } = props;
+  useEffect(() => {
+    if (!extraScenes?.length || !tex) return; // after the opening photo
+    let alive = true;
+    const loader = new THREE.TextureLoader();
+    Promise.all(
+      extraScenes.map(async (s) => {
+        const [map, depth] = await Promise.all([loadTexture(loader, s.texture, true), loadTexture(loader, s.depth, false)]);
+        return { id: s.id, t: { map, depth, aspect: s.width / s.height } };
+      }),
+    ).then(
+      (list) => {
+        if (!alive) return list.forEach((x) => (x.t.map.dispose(), x.t.depth.dispose()));
+        setExtra((prev) => {
+          prev.forEach((x) => (x.t.map.dispose(), x.t.depth.dispose()));
+          return list;
+        });
+      },
+      () => alive && onFail(),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [extraScenes, tex, onFail]);
+  useEffect(() => () => setExtra((prev) => (prev.forEach((x) => (x.t.map.dispose(), x.t.depth.dispose())), [])), []);
 
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 768;
   const quality = useMemo(
@@ -167,11 +201,14 @@ export default function Stage(props: StageProps) {
       {tex && (
         <>
           <PhotoPlane scene={0} textures={tex.mountain} director={props.director} small={small} />
-          <PhotoPlane scene={1} textures={tex.valley} director={props.director} small={small} />
+          {tex.valley && <PhotoPlane scene={1} textures={tex.valley} director={props.director} small={small} />}
           {jailoo && <PhotoPlane scene={2} textures={jailoo} director={props.director} small={small} />}
-          <Rig director={props.director} look={props.look} />
+          {extra.map((x) => (
+            <PhotoPlane key={x.id} scene={x.id} textures={x.t} director={props.director} small={small} />
+          ))}
+          <Rig director={props.director} look={props.look} still={props.reducedMotion} />
           <fog attach="fog" args={["#c9d3d6", 10, 70]} />
-          {eagleOn && <Eagle director={props.director} />}
+          {eagleOn && !props.reducedMotion && <Eagle director={props.director} />}
           <Clouds director={props.director} small={small} />
           <Film small={small} />
           <Governor quality={quality} />
@@ -197,7 +234,7 @@ function coverSize(viewAspect: number, imgAspect: number) {
   return { w: planeH * imgAspect, h: planeH };
 }
 
-function PhotoPlane(p: { scene: 0 | 1 | 2; textures: SceneTextures; director: Director; small: boolean }) {
+function PhotoPlane(p: { scene: number; textures: SceneTextures; director: Director; small: boolean }) {
   const mesh = useRef<THREE.Mesh>(null);
   const size = useThree((s) => s.size);
   const geometry = useMemo(() => {
@@ -235,7 +272,7 @@ function PhotoPlane(p: { scene: 0 | 1 | 2; textures: SceneTextures; director: Di
   return <mesh ref={mesh} geometry={geometry} material={material} />;
 }
 
-function Rig(p: { director: Director; look: MutableRefObject<LookInput> }) {
+function Rig(p: { director: Director; look: MutableRefObject<LookInput>; still?: boolean }) {
   const eased = useRef({ x: 0, y: 0 });
   useFrame(({ camera, clock, size }) => {
     const cam = camera as THREE.PerspectiveCamera;
@@ -245,8 +282,9 @@ function Rig(p: { director: Director; look: MutableRefObject<LookInput> }) {
     const e = eased.current;
     e.x += (p.look.current.x - e.x) * LOOK.ease;
     e.y += (p.look.current.y - e.y) * LOOK.ease;
-    const driftX = Math.sin((t / DRIFT.periodS) * Math.PI * 2) * DRIFT.pan;
-    const driftY = Math.sin((t / DRIFT.periodS) * Math.PI * 1.3 + 1) * DRIFT.lift;
+    const drift = p.still ? 0 : 1;
+    const driftX = Math.sin((t / DRIFT.periodS) * Math.PI * 2) * DRIFT.pan * drift;
+    const driftY = Math.sin((t / DRIFT.periodS) * Math.PI * 1.3 + 1) * DRIFT.lift * drift;
     cam.position.set(
       (pose.pan + driftX + e.x * LOOK.maxPan) * w,
       (pose.lift + driftY + e.y * LOOK.maxLift) * h,

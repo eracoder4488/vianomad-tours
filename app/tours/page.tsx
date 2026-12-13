@@ -1,34 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandMark } from "@/components/BrandMark";
+import type { Love } from "@/lib/tours";
+import { ExampleNotice, SiteHeader, WhatsAppButton } from "@/components/tours";
+import { Finder } from "./Finder";
 
-export const metadata: Metadata = {
-  title: "Tours (concept) — viaNomad.Tours",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = { title: "Explore tours — viaNomad.Tours", robots: { index: false, follow: false } };
 
-export default function ToursConcept() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ love?: string }> }) {
+  const { love } = await searchParams;
+  const initial = (["mountains", "nature", "culture"] as const).includes(love as Love) ? (love as Love) : null;
   return (
-    <main className="vn-safe min-h-[100svh] bg-forest text-felt">
-      <header className="flex items-center justify-between">
-        <BrandMark />
-        <Link href="/" className="vn-focus vn-ghost inline-flex min-h-11 items-center rounded-sm px-2 text-sm">
-          ← Back to the journey
-        </Link>
-      </header>
-      <section className="mx-auto max-w-3xl py-20 md:py-32">
-        <p className="vn-eyebrow text-gold-light">Concept page · Prototype V0.4</p>
-        <h1 className="mt-4 font-display text-[clamp(2.5rem,8vw,4.5rem)] leading-[1.02]">Explore tours</h1>
-        <p className="mt-6 max-w-prose leading-relaxed text-felt/85">
-          This is a placeholder for the tour catalogue. No tours, prices, dates or availability have been published yet, and
-          enquiries are not open in this prototype.
-        </p>
-        <p className="mt-4 max-w-prose leading-relaxed text-felt/70">
-          The finished page will list real itineraries with verified duration, season, difficulty and inclusions, and lead to an
-          enquiry — never an instant booking.
-        </p>
-        <Link href="/" className="vn-focus vn-btn vn-btn--ghost mt-10">Return to Chapter I</Link>
+    <main className="min-h-screen bg-[#0e1c16] pb-24 text-felt md:pb-0">
+      <ExampleNotice />
+      <SiteHeader />
+      <section className="mx-auto max-w-6xl px-5 pb-6 pt-10 md:px-10 md:pt-14">
+        <p className="vn-eyebrow text-gold-light">Tours</p>
+        <h1 className="mt-2 font-display text-[clamp(2.5rem,8vw,4.5rem)] leading-[1]">Find your journey</h1>
+        <p className="mt-3 max-w-xl text-felt/75">Three quick choices. Group departures or private on any date in season — you always talk to a real person before anything is confirmed.</p>
       </section>
+      <Finder key={initial ?? "all"} initialLove={initial} />
+      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-felt/10 bg-forest/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden">
+        <Link href="/" className="vn-focus vn-btn vn-btn--ghost flex-1 justify-center">
+          ← Journey
+        </Link>
+        <WhatsAppButton label="Chat" />
+      </div>
     </main>
   );
 }

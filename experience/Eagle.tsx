@@ -159,7 +159,7 @@ function Flight({ model, director }: { model: THREE.Group; director: Director })
       sy = THREE.MathUtils.lerp(0.12, EAGLE.exitY, back);
       d = THREE.MathUtils.lerp(EAGLE.distance + EAGLE.recede * 0.6, EAGLE.distance * 0.8, back);
     }
-    rig.outer.visible = pose.scene === 2 ? pose.clouds < 0.65 : back < 0.999;
+    rig.outer.visible = pose.scene >= 3 ? false : pose.scene === 2 ? pose.clouds < 0.65 : back < 0.999;
 
     // Camera-relative → world (camera looks down -z, no rotation in this rig).
     tmp.cam.copy(cam.position);
