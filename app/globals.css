@@ -251,3 +251,32 @@ html[data-entered] .vn-gated { opacity: 1; }
 .tv-rise { animation: tv-rise 700ms cubic-bezier(.2,.8,.2,1) both; }
 @keyframes tv-rise { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .tv-rise, .tv-frame img { animation: none; transition: none; } }
+
+/* ---- Light journey (/light): paper, stitched frames, route thread ---- */
+.lj { --ink: #162820; --paper: #ebe5d9; --panel: #f3efe6; --thread: #b58b56; --red: #9e3b2c; --lake: #6c929d;
+  background: var(--paper); color: var(--ink); color-scheme: light;
+  background-image: radial-gradient(rgb(22 40 32 / .035) 1px, transparent 1px); background-size: 5px 5px; }
+.lj ::selection { background: var(--thread); color: var(--paper); }
+.lj-focus:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.lj-frame { border-radius: 16px; overflow: hidden; position: relative; isolation: isolate; background: #d9d1c1;
+  box-shadow: 0 1px 0 rgb(22 40 32 / .06), 0 24px 48px -28px rgb(22 40 32 / .45); }
+.lj-frame::after { content: ""; position: absolute; inset: 7px; border-radius: 10px; border: 1.25px dashed rgb(243 239 230 / .8); pointer-events: none; }
+.lj-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
+.lj-card:hover .lj-frame img, .lj-card:focus-visible .lj-frame img { transform: scale(1.04); }
+.lj-panel { background: var(--panel); border-radius: 18px; box-shadow: 0 1px 0 rgb(22 40 32 / .05), 0 18px 40px -26px rgb(22 40 32 / .35); }
+.lj-stitch { position: relative; }
+.lj-stitch::before { content: ""; position: absolute; inset: 7px; border-radius: 12px; border: 1.25px dashed rgb(181 139 86 / .55); pointer-events: none; }
+.lj-patch { display: inline-flex; align-items: center; border-radius: 999px; padding: .28rem .65rem; font-size: .72rem; font-weight: 600; line-height: 1.2;
+  background: var(--red); color: #f4efe6; box-shadow: inset 0 0 0 2.5px var(--red), inset 0 0 0 3.75px rgb(244 239 230 / .65); }
+.lj-patch--paper { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 2.5px var(--panel), inset 0 0 0 3.75px rgb(22 40 32 / .35); }
+.lj-thread { background-image: linear-gradient(90deg, var(--thread) 55%, transparent 0); background-size: 8px 1.5px; background-repeat: repeat-x; background-position: left center; height: 1.5px; }
+.lj-thread-v { background-image: linear-gradient(180deg, var(--thread) 55%, transparent 0); background-size: 1.5px 8px; background-repeat: repeat-y; width: 1.5px; }
+.lj-knot { width: 9px; height: 9px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2px var(--thread); flex: none; }
+.lj-knot--on { background: var(--thread); }
+.lj-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.4rem; border-radius: 999px; font-weight: 600; font-size: .95rem; transition: background-color 160ms; }
+.lj-btn--ink { background: var(--ink); color: var(--paper); }
+.lj-btn--ink:hover { background: #22392e; }
+.lj-btn--line { border: 1px solid rgb(22 40 32 / .3); }
+.lj-btn--line:hover { border-color: var(--ink); }
+.lj-pick[aria-pressed="true"] .lj-frame { box-shadow: 0 0 0 2.5px var(--thread), 0 24px 48px -28px rgb(22 40 32 / .45); }
+@media (prefers-reduced-motion: reduce) { .lj-frame img { transition: none; } }
