@@ -6,6 +6,7 @@ import media from "@/lib/generated/media.json";
 import journey from "@/lib/generated/media.journey.json";
 import type { MediaManifest, SceneMedia } from "@/lib/media";
 import { PHOTOS } from "@/lib/tours";
+import { withBase } from "@/lib/asset";
 
 /**
  * MEDIA_SET=<name> (build-time, local only) swaps in lib/generated/media.<name>.json,
@@ -20,8 +21,8 @@ function loadMedia(): MediaManifest {
   return media as unknown as MediaManifest;
 }
 
-const m = loadMedia();
-const j = journey.scenes as unknown as JourneyMedia & Record<string, SceneMedia>;
+const m = withBase(loadMedia());
+const j = withBase(journey.scenes) as unknown as JourneyMedia & Record<string, SceneMedia>;
 
 export default function Home() {
   const stage: SceneMedia[] = [m.scenes.mountain, m.scenes.jailoo, j["kelsuu-arch"], j.yurt, j.tunduk].filter(Boolean) as SceneMedia[];

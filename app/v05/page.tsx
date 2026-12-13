@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import media from "@/lib/generated/media.json";
 import type { MediaManifest } from "@/lib/media";
+import { withBase } from "@/lib/asset";
 
 /**
  * MEDIA_SET=<name> (build-time, local only) swaps in lib/generated/media.<name>.json,
@@ -20,7 +21,7 @@ function loadMedia(): MediaManifest {
   return media as unknown as MediaManifest;
 }
 
-const m = loadMedia();
+const m = withBase(loadMedia());
 
 export const metadata: Metadata = { title: "V0.5 chapters (previous prototype) — viaNomad.Tours", robots: { index: false, follow: false } };
 

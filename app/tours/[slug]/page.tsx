@@ -11,6 +11,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: `${t?.title ?? "Tour"} (example) — viaNomad.Tours`, robots: { index: false, follow: false } };
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return TOURS.map((t) => ({ slug: t.slug }));
 }

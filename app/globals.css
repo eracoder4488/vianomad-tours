@@ -128,7 +128,7 @@ body { font-family: var(--font-sans); color: var(--color-felt); -webkit-font-smo
 .vn-film { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .vn-film::before {
   content: ""; position: absolute; inset: 0;
-  background: url("/media/fx/grain.png") repeat; background-size: 128px 128px;
+  background: var(--vn-grain, url("/media/fx/grain.png")) repeat; background-size: 128px 128px;
   opacity: 0.09; mix-blend-mode: soft-light; /* static: the poster route targets weak devices */
 }
 .vn-film::after {

@@ -3,6 +3,7 @@
  * TOURS, PRICES, DATES AND PLACES-LEFT ARE EXAMPLES ONLY. They are labelled as
  * examples in the UI and must be replaced with the owner's real data before launch.
  */
+import { asset } from "./asset";
 
 export type Love = "mountains" | "nature" | "culture";
 
@@ -49,15 +50,15 @@ const C = (t: string) => `https://commons.wikimedia.org/wiki/File:${encodeURICom
 
 /** Licensed, located photos used on tour cards and pages. */
 export const PHOTOS = {
-  kelsuu: { src: "/media/mountain/landscape-1280.webp", place: "Kel-Suu lake, Naryn Region", credit: "Калачев Сергей · CC BY 3.0", source: C("Кель-Суу - panoramio.jpg") },
-  alaarcha: { src: "/media/tours/ala-archa-960.webp", place: "Ala-Archa, Chüy Region", credit: "Davide Mauro · CC BY-SA 4.0", source: C("Ala Archa panorama 02.jpg") },
-  jailoo: { src: "/media/jailoo/landscape-1280.webp", place: "Yurt camp near Song-Kul", credit: "Kondephy · CC BY-SA 4.0", source: C("Yurt Camp in Song kol region.jpg") },
-  valley: { src: "/media/valley/landscape-1280.webp", place: "Altyn Arashan valley", credit: "Aidar Em · CC BY-SA 4.0", source: C("Altyn Arashan.jpg") },
-  tunduk: { src: "/media/tours/tunduk-960.webp", place: "Issyk-Kul Region", credit: "Ada Awa · CC BY-SA 2.0", source: C("Түндүк.jpg") },
-  shyrdak: { src: "/media/tours/shyrdak-960.webp", place: "Issyk-Kul Region", credit: "Ada Awa · CC BY-SA 2.0", source: C("Kyrgyz shyrdak.jpg") },
-  burana: { src: "/media/tours/burana-960.webp", place: "Burana Tower, Chüy Region", credit: "Bernard Gagnon · CC0", source: C("Burana Tower, Kyrgyzstan 01.jpg") },
-  tashrabat: { src: "/media/tours/tashrabat-960.webp", place: "Tash Rabat, Naryn Region", credit: "Martin Jung · CC BY-SA 3.0", source: C("Tash Rabat September 2012.jpg") },
-  issykkul: { src: "/media/tours/issyk-kul-960.webp", place: "Southern shore of Issyk-Kul", credit: "Ninara · CC BY 2.0", source: C("Issyk-Kul, Kyrgyzstan (29685360547).jpg") },
+  kelsuu: { src: asset("/media/mountain/landscape-1280.webp"), place: "Kel-Suu lake, Naryn Region", credit: "Калачев Сергей · CC BY 3.0", source: C("Кель-Суу - panoramio.jpg") },
+  alaarcha: { src: asset("/media/tours/ala-archa-960.webp"), place: "Ala-Archa, Chüy Region", credit: "Davide Mauro · CC BY-SA 4.0", source: C("Ala Archa panorama 02.jpg") },
+  jailoo: { src: asset("/media/jailoo/landscape-1280.webp"), place: "Yurt camp near Song-Kul", credit: "Kondephy · CC BY-SA 4.0", source: C("Yurt Camp in Song kol region.jpg") },
+  valley: { src: asset("/media/valley/landscape-1280.webp"), place: "Altyn Arashan valley", credit: "Aidar Em · CC BY-SA 4.0", source: C("Altyn Arashan.jpg") },
+  tunduk: { src: asset("/media/tours/tunduk-960.webp"), place: "Issyk-Kul Region", credit: "Ada Awa · CC BY-SA 2.0", source: C("Түндүк.jpg") },
+  shyrdak: { src: asset("/media/tours/shyrdak-960.webp"), place: "Issyk-Kul Region", credit: "Ada Awa · CC BY-SA 2.0", source: C("Kyrgyz shyrdak.jpg") },
+  burana: { src: asset("/media/tours/burana-960.webp"), place: "Burana Tower, Chüy Region", credit: "Bernard Gagnon · CC0", source: C("Burana Tower, Kyrgyzstan 01.jpg") },
+  tashrabat: { src: asset("/media/tours/tashrabat-960.webp"), place: "Tash Rabat, Naryn Region", credit: "Martin Jung · CC BY-SA 3.0", source: C("Tash Rabat September 2012.jpg") },
+  issykkul: { src: asset("/media/tours/issyk-kul-960.webp"), place: "Southern shore of Issyk-Kul", credit: "Ninara · CC BY 2.0", source: C("Issyk-Kul, Kyrgyzstan (29685360547).jpg") },
 } satisfies Record<string, Photo>;
 
 const IMG = Object.fromEntries(Object.entries(PHOTOS).map(([k, v]) => [k, v.src])) as Record<keyof typeof PHOTOS, string>;

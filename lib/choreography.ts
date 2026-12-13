@@ -7,6 +7,7 @@
  * margin). 1 = rest, smaller = closer. `lift` / `pan` are offsets in plane
  * heights / widths. `clouds` is cloud-occlusion coverage 0..1.
  */
+import { asset } from "./asset";
 
 export const TIMING = {
   holdMs: 1300, // spec: 1.2–1.5 s
@@ -63,7 +64,7 @@ export const DEPTH_SCALE = { desktop: 0.12, mobile: 0.1 } as const;
  * Model is UNLICENSED and local-only (gitignored); absence is handled.
  */
 export const EAGLE = {
-  url: "/media/eagle/eagle.glb",
+  url: asset("/media/eagle/eagle.glb"),
   distance: 6.5,
   recede: 9,
   orbitS: 26,

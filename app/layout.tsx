@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { EB_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
+import { asset } from "@/lib/asset";
 
 const display = EB_Garamond({ subsets: ["latin"], variable: "--font-eb-garamond", display: "swap" });
 const sans = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
@@ -20,7 +21,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable}`}
+      style={{ "--vn-grain": `url("${asset("/media/fx/grain.png")}")` } as React.CSSProperties}
+      suppressHydrationWarning
+    >
       <head>
         {/* Hide the entry gate before first paint for visitors who already entered this session. */}
         <script

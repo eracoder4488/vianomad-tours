@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { TourCard, WhatsAppButton } from "@/components/tours";
 import { MONTHS, PHOTOS, TOURS, fromPrice, type Love } from "@/lib/tours";
@@ -159,4 +160,13 @@ export function Finder({ initialLove }: { initialLove: Love | null }) {
       </section>
     </>
   );
+}
+
+const isLove = (v: string | null): v is Love => v === "mountains" || v === "nature" || v === "culture";
+
+/** Reads ?love= and restarts the finder whenever it changes (e.g. header link back to /tours). */
+export function FinderFromUrl() {
+  const v = useSearchParams().get("love");
+  const love = isLove(v) ? v : null;
+  return <Finder key={love ?? "all"} initialLove={love} />;
 }

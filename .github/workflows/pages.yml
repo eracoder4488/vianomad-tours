@@ -1,0 +1,58 @@
+name: Deploy to GitHub Pages
+
+# Builds the static site from the repository only. Local-only, unlicensed
+# files (public/media/eagle, public/media/preview, mockups) are gitignored or
+# untracked, so they are never part of this build.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.16.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Build static export
+        run: pnpm build
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      - name: Refuse to publish local-only media
+        run: |
+          if [ -e out/media/eagle ] || [ -e out/media/preview ] || [ -e out/media/mockup ] || [ -d out/mockups ]; then
+            echo "Local-only media found in the export; refusing to deploy." && exit 1
+          fi
+          touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

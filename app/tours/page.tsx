@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import type { Love } from "@/lib/tours";
 import { SiteHeader, WhatsAppButton } from "@/components/tours";
-import { Finder } from "./Finder";
+import { Suspense } from "react";
+import { Finder, FinderFromUrl } from "./Finder";
 
 
 export const metadata: Metadata = { title: "Explore tours — viaNomad.Tours", robots: { index: false, follow: false } };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ love?: string }> }) {
-  const { love } = await searchParams;
-  const initial = (["mountains", "nature", "culture"] as const).includes(love as Love) ? (love as Love) : null;
+export default function Page() {
   return (
     <main className="tv min-h-screen">
       <SiteHeader />
@@ -19,7 +17,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
           before anything is confirmed.
         </p>
       </section>
-      <Finder key={initial ?? "all"} initialLove={initial} />
+      {/* The ?love= filter is read in the browser, so the page can be served as a static file. */}
+      <Suspense fallback={<Finder initialLove={null} />}>
+        <FinderFromUrl />
+      </Suspense>
       <div className="fixed inset-x-0 bottom-0 z-40 flex justify-end bg-gradient-to-t from-[#0e1c16] via-[#0e1c16]/90 to-transparent px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 md:hidden">
         <WhatsAppButton label="Ask a question" />
       </div>
