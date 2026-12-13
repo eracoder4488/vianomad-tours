@@ -1,0 +1,17 @@
+{
+  "_note": "LOCAL PREVIEW ONLY — user-supplied photos without a verified license (PROVENANCE ids preview-*). Outputs are gitignored. Locations are unverified, so the copy says so.",
+  "scenes": {
+    "mountain": {
+      "provenanceId": "preview-hero",
+      "location": "Kyrgyzstan (exact location unconfirmed)",
+      "alt": "A snow-covered peak under storm clouds rises above a green meadow where horses graze among spruce trees.",
+      "focal": { "landscape": [0.5, 0.68], "portrait": [0.55, 0.55] }
+    },
+    "valley": {
+      "provenanceId": "preview-arrival",
+      "location": "Kyrgyzstan (exact location unconfirmed)",
+      "alt": "A sunlit alpine valley with yurts, tents and a river below spruce forest and a snowy peak.",
+      "focal": { "landscape": [0.55, 0.55], "portrait": [0.62, 0.5] }
+    }
+  }
+}

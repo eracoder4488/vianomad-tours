@@ -28,3 +28,8 @@ next-env.d.ts
 
 # UNLICENSED local-only 3D model (see PROVENANCE.json) — never commit/deploy
 public/media/eagle/
+
+# Local-only preview media set (UNLICENSED user photos) — never commit/deploy
+public/media/preview/
+lib/generated/media.preview.json
+templates/

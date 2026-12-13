@@ -91,5 +91,45 @@
     "byteSize": 31348016,
     "sha256": "97b74fa54a0e43624022202ad429ff7a5e82b6d48007985e1b475e0abc77a9ae",
     "retrieved": "2026-12-13"
+  },
+  {
+    "id": "preview-hero",
+    "localFile": "preview-albert-1.jpg",
+    "suppliedBy": "project owner (templates/albert-1.jpg)",
+    "retrieved": "2026-12-13",
+    "creator": "Unknown",
+    "license": "UNLICENSED",
+    "licenseUrl": null,
+    "sourceUrl": null,
+    "requiredAttributionText": "Photo: unknown author — UNLICENSED, local preview only",
+    "licenseStatus": "UNLICENSED — local V0.4/V0.5 preview only; never deploy, publish or share (DECISIONS 2026-12-13)",
+    "locationEvidence": {
+      "description": "none in file; visually Tian Shan mountains, Kyrgyzstan per project owner — exact place unverified",
+      "coordinates": null
+    },
+    "width": 1400,
+    "height": 934,
+    "byteSize": 587094,
+    "sha256": "7a6848577de38815198fdfe0664df65066a5376f6a9fd48dae458a4f9e8e6487"
+  },
+  {
+    "id": "preview-arrival",
+    "localFile": "preview-3-2.jpg",
+    "suppliedBy": "project owner (templates/3-2.jpg)",
+    "retrieved": "2026-12-13",
+    "creator": "Unknown",
+    "license": "UNLICENSED",
+    "licenseUrl": null,
+    "sourceUrl": null,
+    "requiredAttributionText": "Photo: unknown author — UNLICENSED, local preview only",
+    "licenseStatus": "UNLICENSED — local V0.4/V0.5 preview only; never deploy, publish or share (DECISIONS 2026-12-13)",
+    "locationEvidence": {
+      "description": "none in file; visually Tian Shan mountains, Kyrgyzstan per project owner — exact place unverified",
+      "coordinates": null
+    },
+    "width": 2499,
+    "height": 1480,
+    "byteSize": 766187,
+    "sha256": "15c5df4806517e654cfb0fabb53aedbaae16b2603d8a1dcd0bd75294da67697f"
   }
 ]

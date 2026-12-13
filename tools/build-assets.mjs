@@ -24,7 +24,13 @@ const DEPTH_MODEL = "onnx-community/depth-anything-v2-small";
 
 env.cacheDir = rel(".cache", "models");
 
-const config = JSON.parse(await readFile(rel("tools", "asset-config.json"), "utf8"));
+// Optional named media set (e.g. `--set preview`): separate config, output dir and manifest,
+// so local-only/unlicensed preview images never overwrite or mix with the default set.
+const setArg = process.argv.indexOf("--set");
+const SET = setArg > -1 ? process.argv[setArg + 1] : null;
+if (SET && !/^[a-z0-9-]+$/.test(SET)) throw new Error(`bad --set name: ${SET}`);
+const config = JSON.parse(await readFile(rel("tools", SET ? `asset-config.${SET}.json` : "asset-config.json"), "utf8"));
+const mediaBase = SET ? `/media/${SET}` : "/media";
 const provenance = JSON.parse(await readFile(rel("assets", "originals", "PROVENANCE.json"), "utf8"));
 
 const LAYOUTS = {
@@ -83,7 +89,7 @@ for (const [sceneId, sc] of Object.entries(config.scenes)) {
   const W = meta.autoOrient?.width ?? meta.width;
   const H = meta.autoOrient?.height ?? meta.height;
 
-  const outDir = rel("public", "media", sceneId);
+  const outDir = SET ? rel("public", "media", SET, sceneId) : rel("public", "media", sceneId);
   await mkdir(outDir, { recursive: true });
   const sets = {};
 
@@ -99,21 +105,21 @@ for (const [sceneId, sc] of Object.entries(config.scenes)) {
       for (const [fmt, opts] of [["avif", { quality: 52, effort: 6 }], ["webp", { quality: 80 }]]) {
         const file = `${layout}-${w}.${fmt}`;
         await base.clone()[fmt](opts).toFile(path.join(outDir, file));
-        set[fmt].push(`/media/${sceneId}/${file} ${w}w`);
+        set[fmt].push(`${mediaBase}/${sceneId}/${file} ${w}w`);
         set.bytes[file] = await bytes(path.join(outDir, file));
       }
     }
     const jpgW = Math.min(L.jpg, box.width);
     const jpgFile = `${layout}-${jpgW}.jpg`;
     await sharp(cropped).resize(jpgW, Math.round(jpgW / L.aspect)).jpeg({ quality: 80, mozjpeg: true }).toFile(path.join(outDir, jpgFile));
-    set.jpg = `/media/${sceneId}/${jpgFile}`;
+    set.jpg = `${mediaBase}/${sceneId}/${jpgFile}`;
     set.bytes[jpgFile] = await bytes(path.join(outDir, jpgFile));
 
     const texW = Math.min(L.texture, box.width);
     const texH = Math.round(texW / L.aspect);
     const texFile = `${layout}-tex-${texW}.webp`;
     await sharp(cropped).resize(texW, texH).webp({ quality: 82 }).toFile(path.join(outDir, texFile));
-    set.texture = `/media/${sceneId}/${texFile}`;
+    set.texture = `${mediaBase}/${sceneId}/${texFile}`;
     set.bytes[texFile] = await bytes(path.join(outDir, texFile));
     set.width = texW;
     set.height = texH;
@@ -124,7 +130,7 @@ for (const [sceneId, sc] of Object.entries(config.scenes)) {
     const depthPng = await depthFor(cropped, dW, dH);
     const depthFile = `${layout}-depth.png`;
     await writeFile(path.join(outDir, depthFile), depthPng);
-    set.depth = `/media/${sceneId}/${depthFile}`;
+    set.depth = `${mediaBase}/${sceneId}/${depthFile}`;
     set.bytes[depthFile] = depthPng.length;
     console.log("done");
 
@@ -141,7 +147,7 @@ for (const [sceneId, sc] of Object.entries(config.scenes)) {
     creator: prov.creator,
     license: prov.license,
     licenseUrl: prov.licenseUrl ?? null,
-    sourceUrl: prov.commonsPageUrl,
+    sourceUrl: prov.commonsPageUrl ?? prov.sourceUrl ?? null,
     depthModel: "Depth Anything V2 Small",
     landscape: sets.landscape,
     portrait: sets.portrait,
@@ -168,6 +174,7 @@ for (const [sceneId, sc] of Object.entries(config.scenes)) {
 }
 
 await mkdir(rel("lib", "generated"), { recursive: true });
-await writeFile(rel("lib", "generated", "media.json"), JSON.stringify({ generatedAt: new Date().toISOString(), scenes: manifestScenes }, null, 2) + "\n");
-await writeFile(rel("assets", "manifest.example.json"), JSON.stringify({ assets: trackedAssets }, null, 2) + "\n");
-console.log("wrote lib/generated/media.json and assets/manifest.example.json");
+const manifestFile = SET ? `media.${SET}.json` : "media.json";
+await writeFile(rel("lib", "generated", manifestFile), JSON.stringify({ generatedAt: new Date().toISOString(), set: SET ?? "default", scenes: manifestScenes }, null, 2) + "\n");
+if (!SET) await writeFile(rel("assets", "manifest.example.json"), JSON.stringify({ assets: trackedAssets }, null, 2) + "\n");
+console.log(`wrote lib/generated/${manifestFile}${SET ? "" : " and assets/manifest.example.json"}`);
