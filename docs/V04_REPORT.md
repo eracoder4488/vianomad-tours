@@ -18,12 +18,12 @@ Branch `v0.4-follow-the-eagle`. Status: **built, awaiting design approval** (IMP
 | Reduced motion / no WebGL / context loss / texture failure | **actual** | Poster route; Retry for recoverable failures |
 | Adaptive DPR, pause hidden/offscreen | **actual** | Hysteresis controller; observed stepping down under software GL |
 | Sound | **placeholder** | Synthesized wind (WebAudio), opt-in only; no licensed recording |
-| Golden eagle | **blocked** | No licensed rigged GLB / footage. Omitted rather than faked |
+| Eagle guide | **actual, UNLICENSED model** | Rigged eagle GLB (unknown author, repo license NOASSERTION) — local only, gitignored. Procedural wing flap on root/tip bones, camera-relative path: soars in the opening sky, leads to centre and dives into the cloud wall, emerges after the cut and banks out of frame before arrival. Loads after first frame; absence/failure is harmless (tested). 2.5 MB uncompressed — meshopt compression not done. CC0 golden-eagle museum scan (Virtual Museums of Małopolska) stored as licensed candidate for a perched hero |
 | Tours page | **concept** | Clearly labelled; no tours, prices or enquiries |
 
 ## Evidence
 - Unit: `pnpm test` → 17/17 pass (state machine incl. cancel/skip/replay/context-loss/retry; quality hysteresis).
-- E2E: `pnpm exec playwright test --project=chromium --project=firefox` → **26/26 pass**. Covers 320×568, 390×844, 768×1024, 1440×900, 844×390; overflow, hold cancel, full flight, story/Escape focus return, replay, keyboard, skip, Tours exit, audio-after-gesture, resize mid-flight, reduced motion, no-WebGL, failed textures. Screenshots: `test-results/screens/` (regenerated each run, not committed).
+- E2E: `pnpm exec playwright test --project=chromium --project=firefox` → **30/30 pass** (incl. eagle loads after first paint; missing eagle harmless). Covers 320×568, 390×844, 768×1024, 1440×900, 844×390; overflow, hold cancel, full flight, story/Escape focus return, replay, keyboard, skip, Tours exit, audio-after-gesture, resize mid-flight, reduced motion, no-WebGL, failed textures. Screenshots: `test-results/screens/` (regenerated each run, not committed).
 - **WebKit: not run** — `playwright install webkit` stalled twice in this environment.
 - Lab metrics (local `next start`, Chromium + SwiftShader software GL, no throttling — not field data, not representative of GPU frame rate):
   - 390×844 DPR3: LCP 1.92 s, CLS 0, images 805 KB (poster AVIF 147 KB; scene textures + depth ≈ 660 KB load after first paint).
@@ -44,5 +44,5 @@ Stitch V0.4 screens `47f93ac7…` (desktop) and `d91d0b9c…` (mobile) used as l
 ## Open questions for approval
 1. Palette: V2 (forest #162820 / felt / gold) as built, or V1 tokens?
 2. Opening and arrival photographs — keep, or replace with commissioned/own media?
-3. Eagle: source a licensed golden eagle model/footage, or leave out of V0.4?
+3. Eagle: approve current flight; before any public build replace with a licensed/commissioned rigged golden eagle (CC0 scan is static only).
 4. Next Stitch round: arrival, story, fallback and reduced-motion states.

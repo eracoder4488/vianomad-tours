@@ -61,5 +61,35 @@
     "sha256": "788d9f00fa9991d44e046c09936bca2cb65f5f12cefaf7ad71a09b30666bd832",
     "commonsSha1": "a1d35c3d959910572adfe78d396d0a99a68354e8",
     "sha1Matches": true
+  },
+  {
+    "id": "eagle-rigged",
+    "localFile": "eagle/eagle-rigged.glb",
+    "servedAs": "public/media/eagle/eagle.glb (gitignored)",
+    "sourceRepo": "https://github.com/ConcordDev/concord-cognitive-engine",
+    "sourcePath": "concord-frontend/public/unity-client/StreamingAssets/HubKit/eagle.glb",
+    "sourceCommit": "1380145601d919188df733d940549e4151db004c",
+    "originalAuthor": "unknown (no credit in file; generator Unity glTFast 6.20.0)",
+    "license": "UNKNOWN (repo license NOASSERTION)",
+    "licenseStatus": "UNLICENSED — local V0.4 prototype only; never deploy, publish or share (DECISIONS 2026-12-13)",
+    "notes": "Rigged soaring pose, 24 joints, 24.8k tris, no textures, no animations. Wings procedurally flapped in code.",
+    "byteSize": 2556996,
+    "sha256": "ea8c2ba3f941d540a2ef599d020901a16a716e7b7b78eeaae9a6cfefe044a29c",
+    "retrieved": "2026-12-13"
+  },
+  {
+    "id": "eagle-scan-cc0",
+    "localFile": "eagle/golden-eagle-scan-cc0.glb",
+    "used": false,
+    "title": "Golden eagle",
+    "creator": "Virtual Museums of Małopolska",
+    "sourcePage": "https://sketchfab.com/3d-models/golden-eagle-dd0552b1f93b441cbdd626a5b2abebbf",
+    "retrievedVia": "https://github.com/s3xybun/cesium-use (MIT repo), commit 274bd050350dc9880fdc44189a033be303da66fd",
+    "license": "CC0-1.0 (stated in glTF asset.extras)",
+    "licenseStatus": "LICENSED per embedded metadata; confirm on Sketchfab page before public use",
+    "notes": "Museum specimen photogrammetry, perched on branch, static, 181k tris, 31 MB, KHR_materials_pbrSpecularGlossiness. Candidate perched hero for later chapter after decimation.",
+    "byteSize": 31348016,
+    "sha256": "97b74fa54a0e43624022202ad429ff7a5e82b6d48007985e1b475e0abc77a9ae",
+    "retrieved": "2026-12-13"
   }
 ]

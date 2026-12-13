@@ -7,6 +7,7 @@ import { COVER_MARGIN, DEPTH_SCALE, DRIFT, LOOK } from "@/lib/choreography";
 import type { Director } from "@/lib/director";
 import type { MediaManifest } from "@/lib/media";
 import { QualityController, initialQuality } from "@/lib/quality";
+import Eagle from "./Eagle";
 import { cloudFragment, cloudVertex, photoFragment, photoVertex } from "./shaders";
 
 const BASE_FOV = 40;
@@ -82,6 +83,8 @@ export default function Stage(props: StageProps) {
   const { media, orientation, onReady, onFail } = props;
   const [tex, setTex] = useState<{ mountain: SceneTextures; valley: SceneTextures } | null>(null);
   const readyOnce = useRef(false);
+  // The eagle loads only after the opening shot has drawn, so it never delays first paint.
+  const [eagleOn, setEagleOn] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -137,6 +140,8 @@ export default function Stage(props: StageProps) {
           <PhotoPlane scene={0} textures={tex.mountain} director={props.director} small={small} />
           <PhotoPlane scene={1} textures={tex.valley} director={props.director} small={small} />
           <Rig director={props.director} look={props.look} />
+          <fog attach="fog" args={["#c9d3d6", 10, 70]} />
+          {eagleOn && <Eagle director={props.director} />}
           <Clouds director={props.director} small={small} />
           <Governor quality={quality} />
           <FirstFrame
@@ -144,6 +149,7 @@ export default function Stage(props: StageProps) {
               if (!readyOnce.current) {
                 readyOnce.current = true;
                 onReady();
+                setEagleOn(true);
               }
             }}
           />

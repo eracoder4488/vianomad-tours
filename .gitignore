@@ -25,3 +25,6 @@ assets/originals/*
 .cache/
 *.tsbuildinfo
 next-env.d.ts
+
+# UNLICENSED local-only 3D model (see PROVENANCE.json) — never commit/deploy
+public/media/eagle/

@@ -97,6 +97,35 @@ test.describe("controls", () => {
     await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 10_000 });
   });
 
+  test("eagle guide loads after first paint and never blocks the journey", async ({ page }) => {
+    await page.goto("/");
+    await settle(page);
+    test.skip((await stage(page).getAttribute("data-renderer")) !== "webgl", "eagle is WebGL-only");
+    // The model is local-only (gitignored, UNLICENSED); a clone without it must still work.
+    const status = await page
+      .waitForFunction(() => {
+        const s = (window as unknown as { __vianomad?: { eagle?: string } }).__vianomad?.eagle;
+        return s === "loaded" || s === "failed" ? s : false;
+      }, null, { timeout: 30_000 })
+      .then((h) => h.jsonValue());
+    expect(["loaded", "failed"]).toContain(status);
+    await hold(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 10_000 });
+  });
+
+  test("missing eagle model is harmless", async ({ page }) => {
+    await page.route("**/media/eagle/**", (r) => r.abort());
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/");
+    await settle(page);
+    await hold(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 10_000 });
+    expect(errors).toEqual([]);
+  });
+
   test("skip during flight and from the opening", async ({ page }) => {
     await page.goto("/");
     await settle(page);

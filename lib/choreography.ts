@@ -47,3 +47,22 @@ export const COVER_MARGIN = 1.14;
 
 /** Depth displacement as a fraction of plane height (clamped to limit stretching). */
 export const DEPTH_SCALE = { desktop: 0.12, mobile: 0.1 } as const;
+
+/**
+ * The eagle guide (docs/EAGLE_ANIMATION.md). Distances in world units from
+ * the camera; sizes as wingspan fractions of the visible frame at `distance`.
+ * Model is UNLICENSED and local-only (gitignored); absence is handled.
+ */
+export const EAGLE = {
+  url: "/media/eagle/eagle.glb",
+  distance: 6.5,
+  recede: 9,
+  orbitS: 26,
+  skyY: 0.5,
+  skyYPortrait: 0.27,
+  /** Exit point after the cut (screen coords; |x| > 1 is off-frame). */
+  exitX: 1.45,
+  exitY: 0.5,
+  spanOfHeight: 0.13,
+  spanOfWidth: 0.2,
+} as const;
