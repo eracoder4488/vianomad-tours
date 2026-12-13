@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-13T07:56:03.506Z",
+  "scenes": {
+    "mountain": {
+      "id": "mountain",
+      "location": "Ala-Archa National Park, Kyrgyzstan",
+      "alt": "Snow-dusted peaks above a forested gorge with golden autumn slopes in Ala-Archa National Park.",
+      "credit": "Photo: Davide Mauro, CC BY-SA 4.0, via Wikimedia Commons",
+      "creator": "Davide Mauro",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ala_Archa_panorama_02.jpg",
+      "depthModel": "Depth Anything V2 Small",
+      "landscape": {
+        "width": 2560,
+        "height": 1440,
+        "focal": [
+          0.5,
+          0.498
+        ],
+        "avif": "/media/mountain/landscape-1280.avif 1280w, /media/mountain/landscape-1920.avif 1920w, /media/mountain/landscape-2560.avif 2560w",
+        "webp": "/media/mountain/landscape-1280.webp 1280w, /media/mountain/landscape-1920.webp 1920w, /media/mountain/landscape-2560.webp 2560w",
+        "jpg": "/media/mountain/landscape-1920.jpg",
+        "texture": "/media/mountain/landscape-tex-2560.webp",
+        "depth": "/media/mountain/landscape-depth.png",
+        "bytes": {
+          "landscape-1280.avif": 75950,
+          "landscape-1280.webp": 152144,
+          "landscape-1920.avif": 158223,
+          "landscape-1920.webp": 317554,
+          "landscape-2560.avif": 275402,
+          "landscape-2560.webp": 548854,
+          "landscape-1920.jpg": 304374,
+          "landscape-tex-2560.webp": 599388,
+          "landscape-depth.png": 57153
+        }
+      },
+      "portrait": {
+        "width": 1080,
+        "height": 1920,
+        "focal": [
+          0.5,
+          0.45
+        ],
+        "avif": "/media/mountain/portrait-720.avif 720w, /media/mountain/portrait-1080.avif 1080w, /media/mountain/portrait-1440.avif 1440w",
+        "webp": "/media/mountain/portrait-720.webp 720w, /media/mountain/portrait-1080.webp 1080w, /media/mountain/portrait-1440.webp 1440w",
+        "jpg": "/media/mountain/portrait-1080.jpg",
+        "texture": "/media/mountain/portrait-tex-1080.webp",
+        "depth": "/media/mountain/portrait-depth.png",
+        "bytes": {
+          "portrait-720.avif": 69920,
+          "portrait-720.webp": 140394,
+          "portrait-1080.avif": 150099,
+          "portrait-1080.webp": 305976,
+          "portrait-1440.avif": 248381,
+          "portrait-1440.webp": 495864,
+          "portrait-1080.jpg": 286623,
+          "portrait-tex-1080.webp": 328808,
+          "portrait-depth.png": 48446
+        }
+      }
+    },
+    "valley": {
+      "id": "valley",
+      "location": "Altyn Arashan, near Karakol",
+      "alt": "A mountain river runs over boulders through a green valley lined with spruce, under low cloud.",
+      "credit": "Photo: Aidar Em, CC BY-SA 4.0, via Wikimedia Commons",
+      "creator": "Aidar Em",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Altyn_Arashan.jpg",
+      "depthModel": "Depth Anything V2 Small",
+      "landscape": {
+        "width": 2560,
+        "height": 1440,
+        "focal": [
+          0.5,
+          0.5
+        ],
+        "avif": "/media/valley/landscape-1280.avif 1280w, /media/valley/landscape-1920.avif 1920w, /media/valley/landscape-2560.avif 2560w",
+        "webp": "/media/valley/landscape-1280.webp 1280w, /media/valley/landscape-1920.webp 1920w, /media/valley/landscape-2560.webp 2560w",
+        "jpg": "/media/valley/landscape-1920.jpg",
+        "texture": "/media/valley/landscape-tex-2560.webp",
+        "depth": "/media/valley/landscape-depth.png",
+        "bytes": {
+          "landscape-1280.avif": 69023,
+          "landscape-1280.webp": 125402,
+          "landscape-1920.avif": 139092,
+          "landscape-1920.webp": 254908,
+          "landscape-2560.avif": 224119,
+          "landscape-2560.webp": 439568,
+          "landscape-1920.jpg": 269053,
+          "landscape-tex-2560.webp": 496186,
+          "landscape-depth.png": 69233
+        }
+      },
+      "portrait": {
+        "width": 1080,
+        "height": 1920,
+        "focal": [
+          0.5,
+          0.55
+        ],
+        "avif": "/media/valley/portrait-720.avif 720w, /media/valley/portrait-1080.avif 1080w, /media/valley/portrait-1440.avif 1440w",
+        "webp": "/media/valley/portrait-720.webp 720w, /media/valley/portrait-1080.webp 1080w, /media/valley/portrait-1440.webp 1440w",
+        "jpg": "/media/valley/portrait-1080.jpg",
+        "texture": "/media/valley/portrait-tex-1080.webp",
+        "depth": "/media/valley/portrait-depth.png",
+        "bytes": {
+          "portrait-720.avif": 50623,
+          "portrait-720.webp": 90748,
+          "portrait-1080.avif": 97320,
+          "portrait-1080.webp": 214014,
+          "portrait-1440.avif": 186096,
+          "portrait-1440.webp": 397650,
+          "portrait-1080.jpg": 214801,
+          "portrait-tex-1080.webp": 244358,
+          "portrait-depth.png": 52773
+        }
+      }
+    }
+  }
+}

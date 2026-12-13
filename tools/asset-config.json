@@ -1,0 +1,17 @@
+{
+  "_note": "Location strings must be supported by the source's own evidence (assets/originals/PROVENANCE.json). Focal points are normalised (x, y) in the original image, chosen by visual review.",
+  "scenes": {
+    "mountain": {
+      "provenanceId": "mountain",
+      "location": "Ala-Archa National Park, Kyrgyzstan",
+      "alt": "Snow-dusted peaks above a forested gorge with golden autumn slopes in Ala-Archa National Park.",
+      "focal": { "landscape": [0.5, 0.42], "portrait": [0.56, 0.45] }
+    },
+    "valley": {
+      "provenanceId": "valley",
+      "location": "Altyn Arashan, near Karakol",
+      "alt": "A mountain river runs over boulders through a green valley lined with spruce, under low cloud.",
+      "focal": { "landscape": [0.5, 0.5], "portrait": [0.42, 0.55] }
+    }
+  }
+}

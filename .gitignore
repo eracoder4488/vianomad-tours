@@ -18,3 +18,10 @@ coverage/
 # Playwright
 test-results/
 playwright-report/
+
+# Asset sources (large originals stay local; provenance JSON is tracked)
+assets/originals/*
+!assets/originals/PROVENANCE.json
+.cache/
+*.tsbuildinfo
+next-env.d.ts

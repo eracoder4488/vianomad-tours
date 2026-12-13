@@ -1,0 +1,45 @@
+{
+  "name": "vianomad-tours",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "assets:build": "node tools/build-assets.mjs"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "gsap": "3.15.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@huggingface/transformers": "4.3.2",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/postcss": "4.2.4",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "postcss": "^8.5.35",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.2.4",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "onnxruntime-node",
+      "protobufjs",
+      "sharp"
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "assets": [
+    {
+      "id": "mountain",
+      "status": "test-asset (freely licensed; review before production)",
+      "location": "Ala-Archa National Park, Kyrgyzstan",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ala_Archa_panorama_02.jpg",
+      "creator": "Davide Mauro",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Photo: Davide Mauro, CC BY-SA 4.0, via Wikimedia Commons",
+      "locationEvidence": {
+        "description": "Ala-Archa panorama",
+        "categories": [
+          "Ala-Archa National Park",
+          "CC-BY-SA-4.0",
+          "Self-published work"
+        ],
+        "coordinates": null
+      },
+      "original": {
+        "file": "mountain-ala-archa.jpg",
+        "width": 6000,
+        "height": 4000,
+        "bytes": 6718613,
+        "sha256": "10c612f276d3f3d312e80e0f5f3c94399499d5585f46953489d84842f6d24abe"
+      },
+      "derivatives": "cropped, resized, re-encoded; depth map estimated (Depth Anything V2 Small)",
+      "desktopPath": "/media/mountain/landscape-1920.jpg",
+      "mobilePath": "/media/mountain/portrait-1080.jpg",
+      "depthPath": {
+        "landscape": "/media/mountain/landscape-depth.png",
+        "portrait": "/media/mountain/portrait-depth.png"
+      },
+      "bytes": {
+        "landscape": {
+          "landscape-1280.avif": 75950,
+          "landscape-1280.webp": 152144,
+          "landscape-1920.avif": 158223,
+          "landscape-1920.webp": 317554,
+          "landscape-2560.avif": 275402,
+          "landscape-2560.webp": 548854,
+          "landscape-1920.jpg": 304374,
+          "landscape-tex-2560.webp": 599388,
+          "landscape-depth.png": 57153
+        },
+        "portrait": {
+          "portrait-720.avif": 69920,
+          "portrait-720.webp": 140394,
+          "portrait-1080.avif": 150099,
+          "portrait-1080.webp": 305976,
+          "portrait-1440.avif": 248381,
+          "portrait-1440.webp": 495864,
+          "portrait-1080.jpg": 286623,
+          "portrait-tex-1080.webp": 328808,
+          "portrait-depth.png": 48446
+        }
+      },
+      "reviewStatus": "pending user review"
+    },
+    {
+      "id": "valley",
+      "status": "test-asset (freely licensed; review before production)",
+      "location": "Altyn Arashan, near Karakol",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Altyn_Arashan.jpg",
+      "creator": "Aidar Em",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "attribution": "Photo: Aidar Em, CC BY-SA 4.0, via Wikimedia Commons",
+      "locationEvidence": {
+        "description": "Hiking areas close to Karakol town.",
+        "categories": [
+          "Altyn Arashan",
+          "CC-BY-SA-4.0",
+          "Rivers of Kyrgyzstan",
+          "Self-published work"
+        ],
+        "coordinates": null
+      },
+      "original": {
+        "file": "valley-altyn-arashan.jpg",
+        "width": 5184,
+        "height": 3456,
+        "bytes": 9490415,
+        "sha256": "788d9f00fa9991d44e046c09936bca2cb65f5f12cefaf7ad71a09b30666bd832"
+      },
+      "derivatives": "cropped, resized, re-encoded; depth map estimated (Depth Anything V2 Small)",
+      "desktopPath": "/media/valley/landscape-1920.jpg",
+      "mobilePath": "/media/valley/portrait-1080.jpg",
+      "depthPath": {
+        "landscape": "/media/valley/landscape-depth.png",
+        "portrait": "/media/valley/portrait-depth.png"
+      },
+      "bytes": {
+        "landscape": {
+          "landscape-1280.avif": 69023,
+          "landscape-1280.webp": 125402,
+          "landscape-1920.avif": 139092,
+          "landscape-1920.webp": 254908,
+          "landscape-2560.avif": 224119,
+          "landscape-2560.webp": 439568,
+          "landscape-1920.jpg": 269053,
+          "landscape-tex-2560.webp": 496186,
+          "landscape-depth.png": 69233
+        },
+        "portrait": {
+          "portrait-720.avif": 50623,
+          "portrait-720.webp": 90748,
+          "portrait-1080.avif": 97320,
+          "portrait-1080.webp": 214014,
+          "portrait-1440.avif": 186096,
+          "portrait-1440.webp": 397650,
+          "portrait-1080.jpg": 214801,
+          "portrait-tex-1080.webp": 244358,
+          "portrait-depth.png": 52773
+        }
+      },
+      "reviewStatus": "pending user review"
+    }
+  ]
+}

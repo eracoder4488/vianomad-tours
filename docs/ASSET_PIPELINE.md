@@ -6,3 +6,5 @@
 5. Optimize GLB with Meshopt/Draco where supported; KTX2 textures after device testing. Preserve animation clips and license.
 6. Compress footage into browser-supported MP4 and optional WebM, poster and short segments; no autoplay audio.
 7. Test loading, appearance and attribution. Record actual sizes in manifest; do not bundle unlicensed downloads.
+
+Exception (2026-12-13, docs/DECISIONS.md): V0.4 local prototype may use unlicensed photos flagged `UNLICENSED` in PROVENANCE.json. Never deploy, publish or share them; replace before public use.

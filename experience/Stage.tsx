@@ -1,0 +1,286 @@
+"use client";
+
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import * as THREE from "three";
+import { COVER_MARGIN, DEPTH_SCALE, DRIFT, LOOK } from "@/lib/choreography";
+import type { Director } from "@/lib/director";
+import type { MediaManifest } from "@/lib/media";
+import { QualityController, initialQuality } from "@/lib/quality";
+import { cloudFragment, cloudVertex, photoFragment, photoVertex } from "./shaders";
+
+const BASE_FOV = 40;
+const REST_D = 10;
+
+export type Orientation = "landscape" | "portrait";
+
+export interface LookInput {
+  /** Target offsets in -1..1, set by drag; eased in the render loop. */
+  x: number;
+  y: number;
+}
+
+interface StageProps {
+  media: MediaManifest;
+  director: Director;
+  orientation: Orientation;
+  look: MutableRefObject<LookInput>;
+  paused: boolean;
+  onReady: () => void;
+  onFail: () => void;
+  onContextLost: () => void;
+}
+
+interface SceneTextures {
+  map: THREE.Texture;
+  depth: THREE.Texture;
+  aspect: number;
+}
+
+function loadTexture(loader: THREE.TextureLoader, url: string, color: boolean) {
+  return new Promise<THREE.Texture>((resolve, reject) => {
+    loader.load(
+      url,
+      (t) => {
+        t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        t.minFilter = THREE.LinearFilter;
+        t.generateMipmaps = false;
+        t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+        resolve(t);
+      },
+      undefined,
+      () => reject(new Error(`texture failed: ${url}`)),
+    );
+  });
+}
+
+async function loadScenes(media: MediaManifest, o: Orientation) {
+  const loader = new THREE.TextureLoader();
+  const one = async (id: "mountain" | "valley") => {
+    const set = media.scenes[id][o];
+    const [map, depth] = await Promise.all([
+      loadTexture(loader, set.texture, true),
+      loadTexture(loader, set.depth, false),
+    ]);
+    return { map, depth, aspect: set.width / set.height } satisfies SceneTextures;
+  };
+  // Active scene first so the opening shot is never blocked by the next one.
+  const mountain = await one("mountain");
+  const valley = await one("valley");
+  return { mountain, valley };
+}
+
+function dispose(t: { mountain: SceneTextures; valley: SceneTextures } | null) {
+  if (!t) return;
+  for (const s of [t.mountain, t.valley]) {
+    s.map.dispose();
+    s.depth.dispose();
+  }
+}
+
+export default function Stage(props: StageProps) {
+  const { media, orientation, onReady, onFail } = props;
+  const [tex, setTex] = useState<{ mountain: SceneTextures; valley: SceneTextures } | null>(null);
+  const readyOnce = useRef(false);
+
+  useEffect(() => {
+    let alive = true;
+    loadScenes(media, orientation).then(
+      (t) => {
+        if (!alive) return dispose(t);
+        setTex((prev) => {
+          dispose(prev);
+          return t;
+        });
+      },
+      () => alive && onFail(),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [media, orientation, onFail]);
+
+  useEffect(() => () => setTex((prev) => (dispose(prev), null)), []);
+
+  const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 768;
+  const quality = useMemo(
+    () =>
+      initialQuality({
+        devicePixelRatio: typeof window !== "undefined" ? window.devicePixelRatio : 1,
+        shortSide: typeof window !== "undefined" ? Math.min(window.innerWidth, window.innerHeight) : 900,
+        saveData:
+          typeof navigator !== "undefined" &&
+          Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData),
+      }),
+    [],
+  );
+
+  return (
+    <Canvas
+      className="!absolute inset-0"
+      dpr={quality.startDpr}
+      frameloop={props.paused ? "never" : "always"}
+      flat
+      gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false }}
+      camera={{ fov: BASE_FOV, near: 0.1, far: 100, position: [0, 0, REST_D] }}
+      onCreated={({ gl }) => {
+        gl.setClearColor("#162820");
+        gl.domElement.addEventListener("webglcontextlost", (e) => {
+          e.preventDefault();
+          props.onContextLost();
+        });
+      }}
+      aria-hidden
+    >
+      {tex && (
+        <>
+          <PhotoPlane scene={0} textures={tex.mountain} director={props.director} small={small} />
+          <PhotoPlane scene={1} textures={tex.valley} director={props.director} small={small} />
+          <Rig director={props.director} look={props.look} />
+          <Clouds director={props.director} small={small} />
+          <Governor quality={quality} />
+          <FirstFrame
+            onFirst={() => {
+              if (!readyOnce.current) {
+                readyOnce.current = true;
+                onReady();
+              }
+            }}
+          />
+        </>
+      )}
+    </Canvas>
+  );
+}
+
+function coverSize(viewAspect: number, imgAspect: number) {
+  const h = 2 * REST_D * Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
+  const w = h * viewAspect;
+  const planeH = Math.max(h, w / imgAspect) * COVER_MARGIN;
+  return { w: planeH * imgAspect, h: planeH };
+}
+
+function PhotoPlane(p: { scene: 0 | 1; textures: SceneTextures; director: Director; small: boolean }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  const size = useThree((s) => s.size);
+  const geometry = useMemo(() => {
+    const segX = p.small ? 200 : 320;
+    const segY = Math.max(8, Math.round(segX / p.textures.aspect));
+    return new THREE.PlaneGeometry(1, 1, segX, segY);
+  }, [p.small, p.textures.aspect]);
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: photoVertex,
+        fragmentShader: photoFragment,
+        uniforms: {
+          uMap: { value: p.textures.map },
+          uDepth: { value: p.textures.depth },
+          uDepthScale: { value: 1 },
+          uHaze: { value: new THREE.Color("#c9d3d6") },
+          uHazeAmount: { value: 0.08 },
+          uExposure: { value: 1 },
+        },
+      }),
+    [p.textures],
+  );
+  useEffect(() => () => (geometry.dispose(), material.dispose()), [geometry, material]);
+
+  useFrame(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const { w, h } = coverSize(size.width / size.height, p.textures.aspect);
+    m.scale.set(w, h, 1);
+    material.uniforms.uDepthScale.value = h * (p.small ? DEPTH_SCALE.mobile : DEPTH_SCALE.desktop);
+    m.visible = p.director.pose.scene === p.scene;
+  });
+
+  return <mesh ref={mesh} geometry={geometry} material={material} />;
+}
+
+function Rig(p: { director: Director; look: MutableRefObject<LookInput> }) {
+  const eased = useRef({ x: 0, y: 0 });
+  useFrame(({ camera, clock, size }) => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const pose = p.director.pose;
+    const { w, h } = coverSize(size.width / size.height, 16 / 9);
+    const t = clock.elapsedTime;
+    const e = eased.current;
+    e.x += (p.look.current.x - e.x) * LOOK.ease;
+    e.y += (p.look.current.y - e.y) * LOOK.ease;
+    const driftX = Math.sin((t / DRIFT.periodS) * Math.PI * 2) * DRIFT.pan;
+    const driftY = Math.sin((t / DRIFT.periodS) * Math.PI * 1.3 + 1) * DRIFT.lift;
+    cam.position.set(
+      (pose.pan + driftX + e.x * LOOK.maxPan) * w,
+      (pose.lift + driftY + e.y * LOOK.maxLift) * h,
+      REST_D * pose.dolly,
+    );
+    const fov = BASE_FOV * pose.fovScale;
+    if (Math.abs(cam.fov - fov) > 1e-4) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
+  });
+  return null;
+}
+
+function Clouds(p: { director: Director; small: boolean }) {
+  const size = useThree((s) => s.size);
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: cloudVertex,
+        fragmentShader: cloudFragment,
+        defines: { OCTAVES: p.small ? 4 : 5 },
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uCoverage: { value: 0 },
+          uBand: { value: 0.55 },
+          uTravel: { value: 0 },
+          uAspect: { value: 1 },
+          uLit: { value: new THREE.Color("#f4f1ea") },
+          uShade: { value: new THREE.Color("#9aa7ad") },
+        },
+      }),
+    [p.small],
+  );
+  const geometry = useMemo(() => new THREE.PlaneGeometry(2, 2), []);
+  useEffect(() => () => (geometry.dispose(), material.dispose()), [geometry, material]);
+  useFrame(({ clock }) => {
+    const pose = p.director.pose;
+    const u = material.uniforms;
+    u.uTime.value = clock.elapsedTime;
+    u.uCoverage.value = pose.clouds;
+    u.uTravel.value = 1 - pose.dolly;
+    u.uAspect.value = size.width / size.height;
+  });
+  return <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={10} />;
+}
+
+function Governor({ quality }: { quality: ReturnType<typeof initialQuality> }) {
+  const setDpr = useThree((s) => s.setDpr);
+  const ctrl = useMemo(() => new QualityController(quality), [quality]);
+  useEffect(() => {
+    (window as unknown as { __vianomad?: object }).__vianomad = {
+      ...((window as unknown as { __vianomad?: object }).__vianomad ?? {}),
+      quality: ctrl,
+    };
+  }, [ctrl]);
+  useFrame((_, delta) => {
+    const next = ctrl.sample(delta * 1000);
+    if (next !== null) setDpr(next);
+  });
+  return null;
+}
+
+function FirstFrame({ onFirst }: { onFirst: () => void }) {
+  const n = useRef(0);
+  useFrame(() => {
+    n.current += 1;
+    if (n.current === 2) onFirst(); // after the first frame has actually been drawn
+  });
+  return null;
+}

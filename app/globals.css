@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/* Tokens: V2 CREATIVE_DIRECTION palette (provisional — see docs/DESIGN.md). */
+@theme {
+  --color-forest: #162820;
+  --color-felt: #ebe5d9;
+  --color-gold: #b58b56;
+  --color-gold-light: #d9b27c; /* gold lifted for contrast on dark photos */
+  --color-alpine: #6c929d;
+  --font-display: var(--font-eb-garamond), "EB Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --safe-t: max(1rem, env(safe-area-inset-top));
+  --safe-b: max(1.25rem, env(safe-area-inset-bottom));
+  --safe-l: max(1.25rem, env(safe-area-inset-left));
+  --safe-r: max(1.25rem, env(safe-area-inset-right));
+}
+
+html { background: var(--color-forest); }
+body { font-family: var(--font-sans); color: var(--color-felt); -webkit-font-smoothing: antialiased; }
+
+.vn-safe { padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l); }
+@media (min-width: 768px) {
+  .vn-safe { padding: max(2rem, env(safe-area-inset-top)) max(2.5rem, env(safe-area-inset-right)) max(2.25rem, env(safe-area-inset-bottom)) max(2.5rem, env(safe-area-inset-left)); }
+}
+
+/* Stage: horizontal drag looks around; vertical swipes keep native scrolling. */
+.vn-stage { touch-action: pan-y; }
+
+.vn-poster { object-position: var(--fx, 50%) var(--fy, 50%); }
+@media (max-aspect-ratio: 4/5) { .vn-poster { object-position: var(--px, 50%) var(--py, 50%); } }
+
+.vn-scrim {
+  background:
+    linear-gradient(to bottom, rgb(10 22 17 / 0.55) 0%, rgb(10 22 17 / 0) 22%),
+    linear-gradient(to top, rgb(10 22 17 / 0.72) 0%, rgb(10 22 17 / 0) 38%);
+}
+@media (min-width: 768px) {
+  .vn-scrim {
+    background:
+      linear-gradient(to bottom, rgb(10 22 17 / 0.45) 0%, rgb(10 22 17 / 0) 18%),
+      radial-gradient(ellipse 70% 60% at 12% 95%, rgb(10 22 17 / 0.78) 0%, rgb(10 22 17 / 0.35) 50%, rgb(10 22 17 / 0) 100%),
+      linear-gradient(to top, rgb(10 22 17 / 0.45) 0%, rgb(10 22 17 / 0) 25%);
+  }
+}
+@media (max-width: 767px) {
+  /* headline sits upper-middle on phones */
+  .vn-scrim { background:
+    linear-gradient(to bottom, rgb(10 22 17 / 0.62) 0%, rgb(10 22 17 / 0.25) 42%, rgb(10 22 17 / 0) 60%),
+    linear-gradient(to top, rgb(10 22 17 / 0.7) 0%, rgb(10 22 17 / 0) 30%); }
+}
+
+.vn-eyebrow { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; }
+
+.vn-focus:focus-visible { outline: 2px solid var(--color-gold-light); outline-offset: 3px; }
+
+.vn-ghost { color: rgb(235 229 217 / 0.9); transition: color 200ms; }
+.vn-ghost:hover { color: var(--color-gold-light); }
+
+.vn-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1.1rem;
+  border-radius: 4px; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em;
+  transition: background-color 200ms, color 200ms, border-color 200ms, transform 120ms;
+}
+.vn-btn:active { transform: translateY(1px); }
+.vn-btn--primary { background: var(--color-felt); color: var(--color-forest); }
+.vn-btn--primary:hover { background: #fff; }
+.vn-btn--ghost { border: 1px solid rgb(235 229 217 / 0.55); color: var(--color-felt); }
+.vn-btn--ghost:hover { border-color: var(--color-felt); background: rgb(235 229 217 / 0.08); }
+
+.vn-hold {
+  position: relative; display: grid; place-items: center; width: 6rem; height: 6rem; border-radius: 9999px;
+  color: var(--color-felt); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  background: radial-gradient(circle, rgb(10 22 17 / 0.35) 0%, rgb(10 22 17 / 0) 70%);
+  transition: transform 300ms cubic-bezier(.2,.8,.2,1);
+}
+.vn-hold[data-holding] { transform: scale(0.94); }
+@media (min-width: 768px) { .vn-hold { width: 5.5rem; height: 5.5rem; } }
+
+.vn-hint-coarse { display: none; }
+@media (hover: none) and (pointer: coarse) { .vn-hint-coarse { display: inline; } .vn-hint-fine { display: none; } }
+
+.vn-fade { transition: opacity 700ms ease, transform 900ms cubic-bezier(.2,.8,.2,1); }
+.vn-fade--out { opacity: 0; transform: translateY(-0.75rem); pointer-events: none; position: absolute; visibility: hidden; transition: opacity 500ms ease, transform 700ms ease, visibility 0s 700ms; }
+
+/* Poster-mode cloud veil (CSS only; no WebGL). */
+.vn-veil {
+  position: absolute; inset: -10%; opacity: 0; pointer-events: none;
+  background:
+    radial-gradient(40% 30% at 30% 40%, #f4f1ea 0%, transparent 70%),
+    radial-gradient(45% 35% at 70% 55%, #e9e6df 0%, transparent 70%),
+    radial-gradient(60% 50% at 50% 50%, #dfe3e3 0%, transparent 75%),
+    linear-gradient(#e6e8e6, #d6dcdc);
+  transform: scale(1.15); transition: opacity 900ms ease, transform 2200ms ease;
+}
+.vn-veil--on { opacity: 1; transform: scale(1); }
+
+.vn-story {
+  position: absolute; right: var(--safe-r); left: var(--safe-l); bottom: calc(var(--safe-b) + 0.5rem);
+  max-height: min(70svh, 34rem); overflow: auto; padding: 1.5rem; border-radius: 4px;
+  background: rgb(14 28 22 / 0.94); border: 1px solid rgb(235 229 217 / 0.14);
+}
+@media (min-width: 768px) { .vn-story { left: auto; width: 26rem; bottom: 2.25rem; right: 2.5rem; } }
+
+.vn-range { accent-color: var(--color-gold-light); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Short landscape phones (e.g. 844×390): compact copy so nothing collides with the control. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .vn-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .vn-copy { justify-content: flex-start !important; padding-top: 0.5rem !important; padding-bottom: 0 !important; }
+  .vn-copy h1 { font-size: clamp(2rem, 6.5vw, 3rem) !important; line-height: 1 !important; }
+  .vn-copy h2 { font-size: clamp(1.75rem, 5.5vw, 2.5rem) !important; }
+  .vn-copy .vn-eyebrow { margin-bottom: 0.4rem; }
+  .vn-copy h1 + p { display: none; }
+  .vn-copy .mt-6 { margin-top: 0.75rem; }
+  .vn-hold { width: 4.75rem; height: 4.75rem; }
+  #vn-hold-hint { display: none; }
+}

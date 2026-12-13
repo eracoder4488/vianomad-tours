@@ -1,0 +1,201 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const VIEWPORTS = [
+  { name: "320x568", width: 320, height: 568 },
+  { name: "390x844", width: 390, height: 844 },
+  { name: "768x1024", width: 768, height: 1024 },
+  { name: "1440x900", width: 1440, height: 900 },
+  { name: "844x390-landscape", width: 844, height: 390 },
+];
+
+const stage = (p: Page) => p.locator("#experience");
+const hold = (p: Page) => p.getByRole("button", { name: /Begin flight/ });
+const phase = (p: Page) => stage(p).getAttribute("data-phase");
+
+function watchErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  return errors;
+}
+
+async function settle(page: Page) {
+  // Wait until the renderer is decided (WebGL ready or poster fallback).
+  await expect(stage(page)).not.toHaveAttribute("data-renderer", "pending", { timeout: 30_000 });
+}
+
+for (const vp of VIEWPORTS) {
+  test.describe(`viewport ${vp.name}`, () => {
+    test.use({ viewport: { width: vp.width, height: vp.height } });
+
+    test("first paint, layout and full journey", async ({ page }, info) => {
+      const errors = watchErrors(page);
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1, name: "Beyond the known." })).toBeVisible();
+      await expect(page.locator("picture img").first()).toBeVisible();
+      await expect(page.getByRole("link", { name: /tours/i }).first()).toBeVisible();
+
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow, "horizontal overflow").toBeLessThanOrEqual(0);
+
+      await settle(page);
+      const shot = (n: string) => page.screenshot({ path: `test-results/screens/${info.project.name}-${vp.name}-${n}.png` });
+      await page.waitForTimeout(800);
+      await shot("1-ready");
+
+      // Hold: press, partial progress, screenshot, release early → cancel.
+      const box = (await hold(page).boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      // Early release cancels (released well before the 1.3 s hold completes).
+      await page.mouse.down();
+      await expect(stage(page)).toHaveAttribute("data-phase", "holding");
+      await page.waitForTimeout(250);
+      await page.mouse.up();
+      await expect(stage(page)).toHaveAttribute("data-phase", "ready");
+      expect(await page.evaluate(() => (window as unknown as { __vianomad: { state: { phase: string } } }).__vianomad.state.phase)).toBe("ready");
+      await page.waitForTimeout(700); // let the camera glide back
+
+      // Full hold → flight → arrival (screenshot taken mid-hold; it may finish the hold).
+      await page.mouse.down();
+      await expect(stage(page)).toHaveAttribute("data-phase", "holding");
+      await page.waitForTimeout(550);
+      await shot("2-holding");
+      await expect(stage(page)).toHaveAttribute("data-phase", "flying", { timeout: 5_000 });
+      await page.mouse.up();
+      await page.waitForTimeout(1800);
+      await shot("3-flight");
+      await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 10_000 });
+      await page.waitForTimeout(1200);
+      await shot("4-arrival");
+      await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
+
+      // Story panel opens, Escape closes and returns focus.
+      await page.getByRole("button", { name: "Story & credits" }).click();
+      await expect(page.locator("#vn-story")).toBeVisible();
+      await shot("5-story");
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#vn-story")).toBeHidden();
+      await expect(page.getByRole("button", { name: "Story & credits" })).toBeFocused();
+
+      // Replay returns to the opening.
+      await page.getByRole("button", { name: "Replay" }).click();
+      await expect(stage(page)).toHaveAttribute("data-phase", "ready");
+      expect(errors, "uncaught errors").toEqual([]);
+    });
+  });
+}
+
+test.describe("controls", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("keyboard activation without holding", async ({ page }) => {
+    await page.goto("/");
+    await settle(page);
+    await hold(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(stage(page)).toHaveAttribute("data-phase", /flying|arrived/);
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 10_000 });
+  });
+
+  test("skip during flight and from the opening", async ({ page }) => {
+    await page.goto("/");
+    await settle(page);
+    await hold(page).focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Skip" }).click();
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived");
+    await page.getByRole("button", { name: "Replay" }).click();
+    await page.getByRole("button", { name: "Skip" }).click();
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived");
+  });
+
+  test("tours exit works", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /Explore tours/ }).first().click();
+    await expect(page).toHaveURL(/\/tours$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Explore tours" })).toBeVisible();
+    await expect(page.getByText(/placeholder for the tour catalogue/)).toBeVisible();
+  });
+
+  test("audio starts only after a gesture", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __audioCtx: number; AudioContext: typeof AudioContext };
+      w.__audioCtx = 0;
+      const Orig = w.AudioContext;
+      w.AudioContext = class extends Orig {
+        constructor(...a: ConstructorParameters<typeof AudioContext>) {
+          super(...a);
+          w.__audioCtx++;
+        }
+      } as typeof AudioContext;
+    });
+    await page.goto("/");
+    await settle(page);
+    await hold(page).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as { __audioCtx: number }).__audioCtx)).toBe(0);
+    const sound = page.getByRole("button", { name: /Sound/ });
+    await sound.click();
+    await expect(sound).toHaveAttribute("aria-pressed", /true|false/);
+    expect(await page.evaluate(() => (window as unknown as { __audioCtx: number }).__audioCtx)).toBe(1);
+  });
+
+  test("resize mid-flight still resolves", async ({ page }) => {
+    await page.goto("/");
+    await settle(page);
+    await hold(page).focus();
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(700);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(700);
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 10_000 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("fallbacks", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("reduced motion uses the static route", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(stage(page)).toHaveAttribute("data-renderer", "poster");
+    await expect(stage(page)).toHaveAttribute("data-fallback", "reduced-motion");
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await hold(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 3_000 });
+    await page.screenshot({ path: `test-results/screens/${test.info().project.name}-reduced-motion-arrival.png` });
+  });
+
+  test("no WebGL keeps the journey usable", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.addInitScript(() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      // @ts-expect-error test override
+      HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) {
+        if (/webgl/.test(type)) return null;
+        return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest);
+      };
+    });
+    await page.goto("/");
+    await expect(stage(page)).toHaveAttribute("data-fallback", "no-webgl");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await hold(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 8_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test("failed scene textures fall back with retry", async ({ page }) => {
+    await page.route(/-tex-\d+\.webp$/, (r) => r.abort());
+    await page.goto("/");
+    await expect(stage(page)).toHaveAttribute("data-fallback", "asset-failed", { timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+    await page.getByRole("button", { name: "Skip" }).click();
+    await expect(stage(page)).toHaveAttribute("data-phase", "arrived");
+  });
+});

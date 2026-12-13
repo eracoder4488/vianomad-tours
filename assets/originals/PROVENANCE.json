@@ -1,0 +1,65 @@
+[
+  {
+    "id": "mountain",
+    "localFile": "mountain-ala-archa.jpg",
+    "commonsFileTitle": "File:Ala Archa panorama 02.jpg",
+    "commonsPageUrl": "https://commons.wikimedia.org/wiki/File:Ala_Archa_panorama_02.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Ala_Archa_panorama_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "creator": "Davide Mauro",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attributionRequired": "true",
+    "requiredAttributionText": "Photo: Davide Mauro, CC BY-SA 4.0, via Wikimedia Commons",
+    "licenseStatus": "LICENSED (verified from Commons metadata 2026-12-13)",
+    "dateTaken": "2019-09-17 07:44:18",
+    "locationEvidence": {
+      "description": "Ala-Archa panorama",
+      "categories": [
+        "Ala-Archa National Park",
+        "CC-BY-SA-4.0",
+        "Self-published work"
+      ],
+      "coordinates": null
+    },
+    "gpsLat": null,
+    "gpsLon": null,
+    "width": 6000,
+    "height": 4000,
+    "byteSize": 6718613,
+    "sha256": "10c612f276d3f3d312e80e0f5f3c94399499d5585f46953489d84842f6d24abe",
+    "commonsSha1": "99dc2a18acbb7af6467d9526e0e7d040d61facc0",
+    "sha1Matches": true
+  },
+  {
+    "id": "valley",
+    "localFile": "valley-altyn-arashan.jpg",
+    "commonsFileTitle": "File:Altyn Arashan.jpg",
+    "commonsPageUrl": "https://commons.wikimedia.org/wiki/File:Altyn_Arashan.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Altyn_Arashan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "creator": "Aidar Em",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "attributionRequired": "true",
+    "requiredAttributionText": "Photo: Aidar Em, CC BY-SA 4.0, via Wikimedia Commons",
+    "licenseStatus": "LICENSED (verified from Commons metadata 2026-12-13)",
+    "dateTaken": "2021-05-12",
+    "locationEvidence": {
+      "description": "Hiking areas close to Karakol town.",
+      "categories": [
+        "Altyn Arashan",
+        "CC-BY-SA-4.0",
+        "Rivers of Kyrgyzstan",
+        "Self-published work"
+      ],
+      "coordinates": null
+    },
+    "gpsLat": null,
+    "gpsLon": null,
+    "width": 5184,
+    "height": 3456,
+    "byteSize": 9490415,
+    "sha256": "788d9f00fa9991d44e046c09936bca2cb65f5f12cefaf7ad71a09b30666bd832",
+    "commonsSha1": "a1d35c3d959910572adfe78d396d0a99a68354e8",
+    "sha1Matches": true
+  }
+]

@@ -1,0 +1,49 @@
+/**
+ * Centralised timing and camera tracks (docs/CINEMATIC_CAMERA.md,
+ * docs/ANIMATION_SYSTEM.md). Values are design targets, not measurements.
+ *
+ * Camera units: `dolly` is the camera distance as a fraction of the "rest"
+ * distance at which the photo plane exactly covers the viewport (plus
+ * margin). 1 = rest, smaller = closer. `lift` / `pan` are offsets in plane
+ * heights / widths. `clouds` is cloud-occlusion coverage 0..1.
+ */
+
+export const TIMING = {
+  holdMs: 1300, // spec: 1.2–1.5 s
+  holdCancelMs: 450,
+  flightS: 4.2, // spec: 3–5 s
+  cutAt: 0.5, // fraction of flight where the scene swaps behind clouds
+  arrivalSettleS: 1.6,
+  reducedMotionFadeMs: 350,
+  posterFadeMs: 900,
+} as const;
+
+export interface RigPose {
+  dolly: number;
+  lift: number;
+  pan: number;
+  fovScale: number;
+  clouds: number;
+  /** 0 = mountain shot visible, 1 = valley shot visible. Swaps only at full occlusion. */
+  scene: 0 | 1;
+}
+
+export const POSES = {
+  ready: { dolly: 1, lift: 0, pan: 0, fovScale: 1, clouds: 0, scene: 0 },
+  holdEnd: { dolly: 0.86, lift: 0.01, pan: 0, fovScale: 0.97, clouds: 0.18, scene: 0 },
+  cutOut: { dolly: 0.52, lift: 0.05, pan: 0.015, fovScale: 0.9, clouds: 1, scene: 0 },
+  cutIn: { dolly: 0.62, lift: 0.04, pan: -0.02, fovScale: 0.92, clouds: 1, scene: 1 },
+  arrived: { dolly: 1, lift: 0, pan: 0, fovScale: 1, clouds: 0, scene: 1 },
+} satisfies Record<string, RigPose>;
+
+/** Idle drift amplitudes (fractions of plane size); disabled for reduced motion. */
+export const DRIFT = { pan: 0.006, lift: 0.004, periodS: 14 } as const;
+
+/** Bounded look-around from drag (fraction of plane). Kept inside the cover margin. */
+export const LOOK = { maxPan: 0.035, maxLift: 0.02, ease: 0.06 } as const;
+
+/** Extra plane size beyond exact cover, so drift/look/dolly never expose an edge. */
+export const COVER_MARGIN = 1.14;
+
+/** Depth displacement as a fraction of plane height (clamped to limit stretching). */
+export const DEPTH_SCALE = { desktop: 0.12, mobile: 0.1 } as const;
