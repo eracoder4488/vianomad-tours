@@ -23,5 +23,10 @@ Approved Stitch screenshots, screen inventory, tokens and handoff exports live h
 - Chapter indicator "01 / 05" + five ticks (desktop bottom-right, mobile bottom-left).
 - Deviations in implementation: ring used on both desktop (88px) and mobile (96px); arrival, story, fallback and reduced-motion states were not generated in Stitch and are implemented from the spec — candidates for the next Stitch round.
 
+### Added 2026-12-13 (after palette approval)
+- `e47ea26cd2264b06a270d14f15d11c82` — V0.4 Mobile Arrival State + Story & credits sheet (390). Layout reference only: Stitch inserted an AI-generated "documentary" valley image (never use as destination imagery) and labelled the opening credit "Tian Shan · Placeholder" (wrong — real credit is Davide Mauro, CC BY-SA 4.0). Build already matches its layout (eyebrow, 44px title, Story/Replay/Tours, bottom sheet).
+- Desktop arrival generation timed out and was not created server-side; the built desktop arrival + story panel is the current reference (see artifact canvas).
+- Not yet in Stitch: fallback notice, reduced-motion, loading states.
+
 ## Interactive review
 Claude artifact (Design canvas, private to owner): https://claude.ai/artifact/MxdGGV5nndeUZsdzJuv7Yw — interactive desktop 1440 + mobile 390 prototypes of ready → hold → flight → arrival → story. Motion approximated in CSS; the WebGL build is the source of truth.
