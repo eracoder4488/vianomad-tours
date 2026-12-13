@@ -20,7 +20,18 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Hide the entry gate before first paint for visitors who already entered this session. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("vn-entered"))document.documentElement.dataset.entered="1"}catch(e){}`,
+          }}
+        />
+        <noscript>
+          <style>{`.vn-gate{display:none!important}.vn-gated{opacity:1!important}`}</style>
+        </noscript>
+      </head>
       <body>
         <a href="#after" className="vn-focus sr-only z-50 rounded-sm bg-felt px-3 py-2 text-forest focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
           Skip the cinematic intro

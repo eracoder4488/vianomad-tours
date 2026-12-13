@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useReducer, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from "react";
 import { BrandMark } from "@/components/BrandMark";
-import { AmbientWind } from "@/lib/audio";
+import { SoundEngine, type SoundScene } from "@/lib/sound";
+import { ENTERED_KEY, EntryGate } from "./EntryGate";
 import { TIMING } from "@/lib/choreography";
 import { Director } from "@/lib/director";
 import { chapterReducer, initialChapterState, type ChapterState } from "@/lib/interaction";
@@ -46,20 +47,33 @@ export function Experience({ media }: { media: MediaManifest }) {
   const [veil, setVeil] = useState(false); // poster-mode cloud veil
   const [reducedMotion, setReducedMotion] = useState(false);
   const [sound, setSound] = useState<"off" | "on" | "denied">("off");
-  const [volume, setVolume] = useState(0.5);
+  const [volume, setVolume] = useState(0.6);
+  // Entry gate: open at first paint (SSR); closed on hydration if already entered this session.
+  const [gateOpen, setGateOpen] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   const rootRef = useRef<HTMLElement>(null);
   const ringRef = useRef<SVGCircleElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
   const storyBtnRef = useRef<HTMLButtonElement>(null);
   const look = useRef<LookInput>({ x: 0, y: 0 });
-  const wind = useRef<AmbientWind | null>(null);
+  const wind = useRef<SoundEngine | null>(null);
   const prevPhase = useRef(s.phase);
   const posterTimers = useRef<number[]>([]);
 
   const scene: SceneMedia = s.phase === "arrived" || cut ? media.scenes.valley : media.scenes.mountain;
 
   // ---- environment detection -------------------------------------------------
+  useEffect(() => {
+    setHydrated(true);
+    try {
+      if (sessionStorage.getItem(ENTERED_KEY)) setGateOpen(false);
+    } catch {
+      /* storage blocked: show the gate */
+    }
+  }, []);
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
@@ -82,8 +96,8 @@ export function Experience({ media }: { media: MediaManifest }) {
       visible = document.visibilityState === "visible";
       if (!visible) {
         dispatch({ type: "CANCEL" });
-        if (wind.current?.running) void wind.current.stop();
-      } else if (sound === "on") void wind.current?.start();
+        void wind.current?.suspend();
+      } else if (sound === "on") void wind.current?.resume();
       apply();
     };
     const io = new IntersectionObserver(([e]) => {
@@ -107,6 +121,7 @@ export function Experience({ media }: { media: MediaManifest }) {
   useEffect(() => {
     const off = director.onHold((p) => {
       ringRef.current?.style.setProperty("stroke-dashoffset", String(RING_C * (1 - p)));
+      wind.current?.hold(p);
     });
     const offF = director.onFlight((p) => wind.current?.setIntensity(Math.sin(Math.PI * p)));
     return () => {
@@ -133,6 +148,10 @@ export function Experience({ media }: { media: MediaManifest }) {
     posterTimers.current = [];
     setVeil(false);
 
+    const sceneFor: Record<string, SoundScene> = { loading: "opening", ready: "opening", holding: "opening", flying: "flight", arrived: "arrival" };
+    wind.current?.setScene(sceneFor[s.phase]);
+    if (s.phase !== "holding") wind.current?.hold(0);
+
     switch (s.phase) {
       case "holding":
         director.startHold(() => dispatch({ type: "HOLD_COMPLETE" }));
@@ -147,6 +166,11 @@ export function Experience({ media }: { media: MediaManifest }) {
       case "flying":
         if (s.renderer === "webgl") {
           director.fly({ onCut: () => setCut(true), onEnd: () => dispatch({ type: "FLIGHT_END" }) });
+          // Watchdog: on a badly stalled device GSAP's lag smoothing can stretch the flight;
+          // never let the journey hang — land at arrival after a generous margin.
+          posterTimers.current.push(
+            window.setTimeout(() => dispatch({ type: "FLIGHT_END" }), TIMING.flightS * 1000 + TIMING.flightWatchdogMs),
+          );
         } else if (reducedMotion) {
           director.arrive();
           setCut(true);
@@ -179,13 +203,13 @@ export function Experience({ media }: { media: MediaManifest }) {
         storyBtnRef.current?.focus();
       }
       // Enter on the bare page begins the flight, as the hint promises.
-      if (e.key === "Enter" && !e.repeat && document.activeElement === document.body) {
+      if (e.key === "Enter" && !e.repeat && !gateOpen && document.activeElement === document.body) {
         dispatch({ type: "ACTIVATE" });
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [s.storyOpen]);
+  }, [s.storyOpen, gateOpen]);
 
   // Test/diagnostic hook (no tracking; in-memory only).
   useEffect(() => {
@@ -198,8 +222,37 @@ export function Experience({ media }: { media: MediaManifest }) {
   const onFail = useCallback(() => dispatch({ type: "ASSET_FAILED" }), []);
   const onContextLost = useCallback(() => dispatch({ type: "CONTEXT_LOST" }), []);
 
+  const enter = async (withSound: boolean) => {
+    try {
+      sessionStorage.setItem(ENTERED_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    setGateOpen(false);
+    setRevealed(true);
+    if (withSound) {
+      if (!wind.current) wind.current = new SoundEngine();
+      wind.current.setVolume(volume);
+      const ok = await wind.current.start();
+      setSound(ok ? "on" : "denied");
+      if (ok) wind.current.ui("enter");
+    }
+  };
+
+  // Interface sounds (only when sound is on): soft tick on hover (fine pointers), tap on press.
+  const lastHover = useRef<Element | null>(null);
+  const onUiOver = (e: RPointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const el = (e.target as Element).closest("a,button");
+    if (el && el !== lastHover.current) wind.current?.ui("hover");
+    lastHover.current = el;
+  };
+  const onUiClick = (e: RMouseEvent) => {
+    if ((e.target as Element).closest("a,button")) wind.current?.ui("tap");
+  };
+
   const toggleSound = async () => {
-    if (!wind.current) wind.current = new AmbientWind();
+    if (!wind.current) wind.current = new SoundEngine();
     if (sound === "on") {
       await wind.current.stop();
       setSound("off");
@@ -248,6 +301,8 @@ export function Experience({ media }: { media: MediaManifest }) {
       onPointerMove={onStageMove}
       onPointerUp={onStageUp}
       onPointerCancel={onStageUp}
+      onPointerOver={onUiOver}
+      onClickCapture={onUiClick}
     >
       {/* Poster layer: real photographs, visible from first paint and whenever WebGL is not. */}
       <div className={`absolute inset-0 transition-opacity duration-700 ${webglLive ? "opacity-0" : "opacity-100"}`} aria-hidden={webglLive}>
@@ -274,12 +329,15 @@ export function Experience({ media }: { media: MediaManifest }) {
         </div>
       )}
 
+      {/* Shared film look: animated grain + vignette over photos, eagle and clouds alike. */}
+      {/* Still-photo route only; the WebGL path renders its own grain/vignette passes. */}
+      {!webglLive && <div className="vn-film" aria-hidden />}
       {/* Legibility scrims (no text is baked into images). */}
       <div className="vn-scrim pointer-events-none absolute inset-0" aria-hidden />
 
       {/* ---- Overlay UI ---- */}
       <div className="vn-safe relative z-10 flex h-full flex-col">
-        <header className="flex items-center justify-between gap-4">
+        <header className="relative z-20 flex items-center justify-between gap-4">
           <BrandMark />
           <nav aria-label="Primary" className="flex items-center gap-1 sm:gap-6">
             <div className="flex items-center gap-2">
@@ -323,8 +381,10 @@ export function Experience({ media }: { media: MediaManifest }) {
           </nav>
         </header>
 
+        <EntryGate open={gateOpen} loaded={phase !== "loading"} onEnter={enter} />
+
         {/* Intro copy — upper-middle on phones, bottom-left on wide screens (Stitch V0.4 layouts). */}
-        <div className="vn-copy flex flex-1 flex-col justify-start pt-[12svh] md:justify-end md:pt-0 md:pb-36">
+        <div inert={hydrated && gateOpen} className={`${gateOpen ? "vn-gated" : ""} ${revealed ? "vn-reveal" : ""} vn-copy flex flex-1 flex-col justify-start pt-[12svh] md:justify-end md:pt-0 md:pb-36`}>
           <div className={`vn-fade max-w-2xl ${intro ? "" : "vn-fade--out"}`} aria-hidden={!intro}>
             <p className="vn-eyebrow mb-3 text-gold-light">Chapter I — Awakening</p>
             <h1 className="font-display text-[clamp(2.5rem,11vw,3.75rem)] leading-[1.02] tracking-[-0.015em] md:text-[clamp(4rem,7.2vw,6.75rem)] md:leading-[0.95]">
@@ -366,7 +426,7 @@ export function Experience({ media }: { media: MediaManifest }) {
         </div>
 
         {/* Bottom bar: ticks · hold control · skip / chapter (thumb zone on phones). */}
-        <div className="relative flex items-end justify-between gap-3 pb-1">
+        <div inert={hydrated && gateOpen} className={`${gateOpen ? "vn-gated" : ""} ${revealed ? "vn-reveal vn-reveal--late" : ""} relative flex items-end justify-between gap-3 pb-1`}>
           <ChapterTicks />
 
           <div className={`absolute bottom-0 left-1/2 flex -translate-x-1/2 flex-col items-center ${phase === "arrived" ? "pointer-events-none opacity-0" : ""} transition-opacity duration-500`}>
@@ -508,8 +568,8 @@ export function Experience({ media }: { media: MediaManifest }) {
           <div>
             <dt className="vn-eyebrow text-gold-light">Effects</dt>
             <dd className="mt-1 leading-relaxed text-felt/75">
-              Depth is estimated by a machine-learning model ({media.scenes.mountain.depthModel}); clouds are procedural; ambient sound is a
-              synthesized placeholder. The cut between shots is artistic — the two places are not a continuous flight.
+              Depth is estimated by a machine-learning model ({media.scenes.mountain.depthModel}); clouds are procedural; the music layers and
+              interface sounds are synthesized placeholders (no licensed recordings yet); the eagle model is a local prototype asset. The cut between shots is artistic — the two places are not a continuous flight.
             </dd>
           </div>
         </dl>

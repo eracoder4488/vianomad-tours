@@ -19,9 +19,21 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-async function settle(page: Page) {
+async function settle(page: Page, opts: { enter?: boolean } = { enter: true }) {
   // Wait until the renderer is decided (WebGL ready or poster fallback).
   await expect(stage(page)).not.toHaveAttribute("data-renderer", "pending", { timeout: 30_000 });
+  if (opts.enter) await passGate(page);
+}
+
+const gate = (p: Page) => p.getByRole("region", { name: "Welcome" });
+
+/** Pass the entry gate silently (sound is covered by its own test). */
+async function passGate(page: Page) {
+  const silent = page.getByRole("button", { name: "Enter without sound" });
+  if (await gate(page).isVisible()) {
+    await silent.click({ timeout: 15_000 });
+    await expect(gate(page)).toBeHidden();
+  }
 }
 
 for (const vp of VIEWPORTS) {
@@ -31,6 +43,11 @@ for (const vp of VIEWPORTS) {
     test("first paint, layout and full journey", async ({ page }, info) => {
       const errors = watchErrors(page);
       await page.goto("/");
+      await expect(gate(page)).toBeVisible();
+      await expect(page.getByRole("link", { name: /tours/i }).first()).toBeVisible(); // header reachable above the gate
+      await settle(page, { enter: false });
+      await page.screenshot({ path: `test-results/screens/${vp.name}-0-gate.png` });
+      await passGate(page);
       await expect(page.getByRole("heading", { level: 1, name: "Beyond the known." })).toBeVisible();
       await expect(page.locator("picture img").first()).toBeVisible();
       await expect(page.getByRole("link", { name: /tours/i }).first()).toBeVisible();
@@ -170,6 +187,49 @@ test.describe("controls", () => {
     expect(await page.evaluate(() => (window as unknown as { __audioCtx: number }).__audioCtx)).toBe(1);
   });
 
+  test("entry gate: Enter key on the page does not fly; entering with sound starts audio; reload skips the gate", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __audioCtx: number };
+      w.__audioCtx = 0;
+      const Orig = window.AudioContext;
+      window.AudioContext = class extends Orig {
+        constructor(...a: ConstructorParameters<typeof AudioContext>) {
+          super(...a);
+          w.__audioCtx++;
+        }
+      } as typeof AudioContext;
+    });
+    await page.goto("/");
+    await settle(page, { enter: false });
+    await expect(gate(page)).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(400);
+    await expect(stage(page)).not.toHaveAttribute("data-phase", /flying|arrived/);
+    expect(await page.evaluate(() => (window as unknown as { __audioCtx: number }).__audioCtx)).toBe(0);
+
+    await page.getByRole("button", { name: "Enter", exact: true }).click();
+    await expect(gate(page)).toBeHidden();
+    await expect(page.getByRole("button", { name: /Sound/ })).toHaveAttribute("aria-pressed", /true|false/);
+    expect(await page.evaluate(() => (window as unknown as { __audioCtx: number }).__audioCtx)).toBe(1);
+    await expect(hold(page)).toBeVisible();
+
+    await page.reload();
+    await expect(stage(page)).toBeVisible();
+    await expect(gate(page)).toBeHidden();
+    await expect(hold(page)).toBeVisible();
+  });
+
+  test("without JavaScript the gate is hidden and the photo and copy show", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await expect(gate(page)).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: "Beyond the known." })).toBeVisible();
+    await expect(page.locator("picture img").first()).toBeVisible();
+    await ctx.close();
+  });
+
   test("resize mid-flight still resolves", async ({ page }) => {
     await page.goto("/");
     await settle(page);
@@ -194,6 +254,7 @@ test.describe("fallbacks", () => {
     await expect(stage(page)).toHaveAttribute("data-renderer", "poster");
     await expect(stage(page)).toHaveAttribute("data-fallback", "reduced-motion");
     await expect(page.locator("canvas")).toHaveCount(0);
+    await passGate(page);
     await hold(page).focus();
     await page.keyboard.press("Enter");
     await expect(stage(page)).toHaveAttribute("data-phase", "arrived", { timeout: 3_000 });
@@ -212,6 +273,7 @@ test.describe("fallbacks", () => {
     });
     await page.goto("/");
     await expect(stage(page)).toHaveAttribute("data-fallback", "no-webgl");
+    await passGate(page);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await hold(page).focus();
     await page.keyboard.press("Enter");
@@ -224,6 +286,7 @@ test.describe("fallbacks", () => {
     await page.goto("/");
     await expect(stage(page)).toHaveAttribute("data-fallback", "asset-failed", { timeout: 30_000 });
     await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+    await passGate(page);
     await page.getByRole("button", { name: "Skip" }).click();
     await expect(stage(page)).toHaveAttribute("data-phase", "arrived");
   });

@@ -123,3 +123,53 @@ body { font-family: var(--font-sans); color: var(--color-felt); -webkit-font-smo
   .vn-hold { width: 4.75rem; height: 4.75rem; }
   #vn-hold-hint { display: none; }
 }
+
+/* ---- V0.5: shared film look (grain + vignette over every renderer) ---- */
+.vn-film { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vn-film::before {
+  content: ""; position: absolute; inset: 0;
+  background: url("/media/fx/grain.png") repeat; background-size: 128px 128px;
+  opacity: 0.09; mix-blend-mode: soft-light; /* static: the poster route targets weak devices */
+}
+.vn-film::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 85% 75% at 50% 48%, transparent 55%, rgba(8, 18, 14, 0.42) 100%);
+}
+
+/* ---- V0.5: entry gate ---- */
+.vn-gate {
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(14, 28, 22, 0.55), rgba(14, 28, 22, 0.86));
+  transition: opacity 600ms ease, visibility 0s 0s;
+}
+.vn-gate--out { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 600ms ease, visibility 0s 600ms; }
+html[data-entered] .vn-gate { display: none; }
+/* Chapter copy/controls stay hidden behind the gate (shown for no-JS via <noscript> and for returning sessions). */
+.vn-gated { opacity: 0; }
+html[data-entered] .vn-gated { opacity: 1; }
+.vn-gate__ridge { transition: stroke-dashoffset 600ms cubic-bezier(.2,.8,.2,1); }
+.vn-gate__enter {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 6.5rem; height: 6.5rem; border-radius: 9999px; color: var(--color-felt);
+  border: 1px solid rgba(235, 229, 217, 0.45); background: rgba(14, 28, 22, 0.25);
+  animation: vn-gate-in 900ms cubic-bezier(.2,.8,.2,1) both;
+  transition: border-color 300ms, background-color 300ms, transform 300ms;
+}
+.vn-gate__enter::after {
+  content: ""; position: absolute; inset: -0.6rem; border-radius: inherit;
+  border: 1px solid rgba(217, 178, 124, 0.35); animation: vn-pulse 2.8s ease-out infinite;
+}
+.vn-gate__enter:hover { border-color: var(--color-gold-light); background: rgba(14, 28, 22, 0.45); transform: scale(1.03); }
+@keyframes vn-gate-in { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes vn-pulse { 0% { opacity: 0.9; transform: scale(0.94); } 100% { opacity: 0; transform: scale(1.18); } }
+
+/* Intro reveal after entering (staggered). */
+.vn-reveal > * { animation: vn-rise 1100ms 380ms cubic-bezier(.2,.8,.2,1) backwards; }
+.vn-reveal > *:nth-child(2) { animation-delay: 500ms; }
+.vn-reveal--late { animation: vn-rise 1100ms 750ms cubic-bezier(.2,.8,.2,1) backwards; }
+.vn-reveal--late > * { animation: none; }
+@keyframes vn-rise { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vn-film::before, .vn-gate__enter::after { animation: none !important; }
+  .vn-reveal > *, .vn-reveal--late, .vn-gate__enter { animation: none !important; }
+}

@@ -8,7 +8,7 @@ import type { Director } from "@/lib/director";
 import type { MediaManifest } from "@/lib/media";
 import { QualityController, initialQuality } from "@/lib/quality";
 import Eagle from "./Eagle";
-import { cloudFragment, cloudVertex, photoFragment, photoVertex } from "./shaders";
+import { cloudFragment, cloudVertex, filmFragment, filmVertex, photoFragment, photoVertex } from "./shaders";
 
 const BASE_FOV = 40;
 const REST_D = 10;
@@ -143,6 +143,7 @@ export default function Stage(props: StageProps) {
           <fog attach="fog" args={["#c9d3d6", 10, 70]} />
           {eagleOn && <Eagle director={props.director} />}
           <Clouds director={props.director} small={small} />
+          <Film small={small} />
           <Governor quality={quality} />
           <FirstFrame
             onFirst={() => {
@@ -264,6 +265,44 @@ function Clouds(p: { director: Director; small: boolean }) {
     u.uAspect.value = size.width / size.height;
   });
   return <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={10} />;
+}
+
+function Film({ small }: { small: boolean }) {
+  const size = useThree((s) => s.size);
+  const geometry = useMemo(() => new THREE.PlaneGeometry(2, 2), []);
+  const mats = useMemo(
+    () =>
+      [0, 1].map(
+        (mode) =>
+          new THREE.ShaderMaterial({
+            vertexShader: filmVertex,
+            fragmentShader: filmFragment,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+            uniforms: {
+              uTime: { value: 0 },
+              uAspect: { value: 1 },
+              uMode: { value: mode },
+              uGrain: { value: small ? 0.07 : 0.085 },
+            },
+          }),
+      ),
+    [small],
+  );
+  useEffect(() => () => (geometry.dispose(), mats.forEach((m) => m.dispose())), [geometry, mats]);
+  useFrame(({ clock }) => {
+    for (const m of mats) {
+      m.uniforms.uTime.value = clock.elapsedTime;
+      m.uniforms.uAspect.value = size.width / size.height;
+    }
+  });
+  return (
+    <>
+      <mesh geometry={geometry} material={mats[0]} frustumCulled={false} renderOrder={11} />
+      <mesh geometry={geometry} material={mats[1]} frustumCulled={false} renderOrder={12} />
+    </>
+  );
 }
 
 function Governor({ quality }: { quality: ReturnType<typeof initialQuality> }) {

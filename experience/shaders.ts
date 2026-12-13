@@ -35,6 +35,11 @@ export const photoFragment = /* glsl */ `
     float far = 1.0 - smoothstep(0.0, 0.55, vDepth);
     c = mix(c, uHaze, far * uHazeAmount);
     c *= uExposure;
+    // Shared grade (V0.5): faint forest lift in the shadows, warm felt in the highlights,
+    // so both photographs and the CG eagle sit in one palette. Deliberately subtle.
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c += vec3(0.010, 0.022, 0.016) * (1.0 - smoothstep(0.0, 0.35, l));
+    c = mix(c, c * vec3(1.03, 1.0, 0.95), smoothstep(0.45, 1.0, l) * 0.6);
     gl_FragColor = vec4(c, 1.0);
     #include <colorspace_fragment>
   }
@@ -121,5 +126,36 @@ export const cloudFragment = /* glsl */ `
     vec3 col = mix(uShade, uLit, light);
     gl_FragColor = vec4(col, alpha);
     #include <colorspace_fragment>
+  }
+`;
+
+/**
+ * Shared film look (V0.5) for the WebGL path: two cheap full-screen passes
+ * drawn after the clouds — a vignette (darken) and animated luminance grain.
+ * No textures, no render targets. The CSS equivalent is used only by the
+ * still-photo route.
+ */
+export const filmVertex = cloudVertex;
+export const filmFragment = /* glsl */ `
+  precision mediump float;
+  uniform float uTime;
+  uniform float uAspect;
+  uniform float uMode; // 0 = vignette, 1 = grain
+  uniform float uGrain;
+  varying vec2 vUv;
+  float hash(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+  void main() {
+    if (uMode < 0.5) {
+      vec2 q = (vUv - 0.5) * vec2(uAspect > 1.0 ? 1.0 : uAspect, uAspect > 1.0 ? 1.0 / uAspect : 1.0) * 1.9;
+      float v = smoothstep(0.62, 1.25, length(q));
+      gl_FragColor = vec4(0.03, 0.07, 0.055, v * 0.45);
+    } else {
+      float n = hash(floor(gl_FragCoord.xy) + floor(uTime * 24.0) * vec2(17.0, 59.0)) - 0.5;
+      gl_FragColor = vec4(vec3(step(0.0, n)), abs(n) * uGrain);
+    }
   }
 `;

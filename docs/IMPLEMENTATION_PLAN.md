@@ -3,7 +3,7 @@
 1. Stitch or local UI alternatives; approve visual direction. In parallel, prove depth rendering with labeled test assets.
 2. V0.4: two-shot first chapter with persistent canvas, camera track, hold/skip, fallback and accessible UI. Add licensed eagle/audio if available. Status 2026-12-13: built on branch v0.4-follow-the-eagle; eagle and licensed audio blocked — see docs/V04_REPORT.md.
 3. Browser validation and mobile optimization; report screenshots, commands, actual failures and missing assets. Approval gate before expanding.
-4. Remaining chapters and authentic cultural content.
+4. Remaining chapters and authentic cultural content. V0.5 part 1 (entry gate, layered sound engine, shared film look) done 2026-12-13 — see docs/V05_REPORT.md.
 5. Tour pages, enquiry flow, actual business data and localization.
 6. Production performance, accessibility, legal/asset review and authorized deployment.
 Each gate requires working evidence, not promises. Keep dependencies minimal and commit logical changes; do not run two agents on same files concurrently.

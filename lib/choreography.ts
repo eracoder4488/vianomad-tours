@@ -16,6 +16,8 @@ export const TIMING = {
   arrivalSettleS: 1.6,
   reducedMotionFadeMs: 350,
   posterFadeMs: 900,
+  /** Extra time after flightS before a stalled flight is forced to arrival. */
+  flightWatchdogMs: 4000,
 } as const;
 
 export interface RigPose {
