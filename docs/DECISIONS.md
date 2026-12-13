@@ -1,0 +1,9 @@
+# Decision log
+Record every approved decision with date, choice, rejected alternatives and reason. Unapproved proposals stay in the relevant spec marked "proposed".
+
+| Date | Decision | Rejected alternatives | Reason |
+|---|---|---|---|
+| 2026-12-13 | Hero headline "Beyond the known." | "The world still has secrets" (wraps 3+ lines on mobile), "Go beyond." (generic), "A world untouched." (unsupported superlative) | Short, already in DESIGN.md and dark-cinematic reference, works at display size on 390px |
+| 2026-12-13 | CTAs "Explore tours" (primary) / "Plan your journey" (secondary) | "See expeditions / Send an enquiry", "Discover tours / Ask a guide"; mockup "Book a Tour" | Matches spec; enquiry-only business model, no instant booking |
+| 2026-12-13 | Brand mark: "viaNomad.Tours" wordmark + thin Tian Shan ridge line icon | Wordmark only; wordmark + tunduk (national-flag symbol, needs careful cultural handling) | Simple, scales to favicon, mountain theme |
+| 2026-12-13 | Git repository initialised on `main` | — | Implementation plan requires git history per milestone |
